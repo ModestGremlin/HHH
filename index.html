@@ -10,758 +10,721 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+    :root {
+        --color-background: #080810;
+        --color-surface: #11101D;
+        --color-primary: #8B35FF;
+        --color-primary-dark: #6420C5;
+        --color-accent: #E5B94F;
+        --color-text: #F4F0FF;
+        --color-text-light: #AAA2BD;
+        --color-border: #302344;
+        --color-success: #53E6A5;
+        --color-error: #FF5470;
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    html {
+        scroll-behavior: smooth;
+        min-height: 100%;
+    }
+
+    body {
+        font-family: 'Inter', sans-serif;
+        background: #080810;
+        color: var(--color-text);
+        line-height: 1.6;
+        min-height: 100vh;
+    }
+
+    .page-shell {
+        position: relative;
+        min-height: 100vh;
+        isolation: isolate;
+    }
+
+    /* BACKGROUND VIDEO */
+
+    .city-background {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        z-index: 0;
+        pointer-events: none;
+        background: #080810;
+    }
+
+    .city-background video {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center;
+        pointer-events: none;
+    }
+
+    .city-overlay {
+        position: absolute;
+        inset: 0;
+        background: rgba(8, 8, 16, 0.48);
+    }
+
+    /* APP LAYER */
+
+    .app-content {
+        position: relative;
+        z-index: 1;
+        min-height: 100vh;
+    }
+
+    h1, h2, h3, h4 {
+        font-family: 'Playfair Display', serif;
+        font-weight: 600;
+        line-height: 1.2;
+        color: var(--color-text);
+    }
+
+    p {
+        color: var(--color-text-light);
+        font-size: 14px;
+    }
+
+    button {
+        font-family: 'Inter', sans-serif;
+        cursor: pointer;
+        border: none;
+        transition: all 0.2s ease;
+    }
+
+    .primary-button {
+        background: var(--color-primary);
+        color: white;
+        padding: 11px 20px;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        box-shadow: 0 0 14px rgba(139, 53, 255, 0.25);
+    }
+
+    .primary-button:hover {
+        background: var(--color-primary-dark);
+        box-shadow: 0 0 20px rgba(139, 53, 255, 0.45);
+    }
+
+    .secondary-button {
+        background: var(--color-surface);
+        color: var(--color-text);
+        border: 1px solid var(--color-border);
+        padding: 11px 20px;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 500;
+    }
+
+    .secondary-button:hover {
+        border-color: var(--color-accent);
+    }
+
+    .card {
+        background: var(--color-surface);
+        border: 1px solid var(--color-border);
+        border-radius: 12px;
+        padding: 24px;
+        box-shadow: 0 4px 18px rgba(0, 0, 0, 0.25);
+    }
+
+    .app-container {
+        width: 100%;
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 32px 28px;
+    }
+
+    .section-spacing {
+        margin-bottom: 32px;
+    }
+
+    .hidden {
+        display: none !important;
+    }
+
+    /* HEADER */
+
+    .app-header {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 24px 32px;
+        background: linear-gradient(110deg, #100C1D, #171027);
+        border-bottom: 1px solid var(--color-border);
+        box-shadow: 0 4px 24px rgba(139, 53, 255, 0.12);
+    }
+
+    .header-brand {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+    }
+
+    .brand-mark {
+        width: 44px;
+        height: 44px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #A855FF, #6420C5);
+        color: white;
+        border: 1px solid #C16BFF;
+        border-radius: 10px;
+        font-family: 'Playfair Display', serif;
+        font-size: 24px;
+        font-weight: 700;
+        box-shadow: 0 0 18px rgba(139, 53, 255, 0.4);
+    }
+
+    .brand-text h1 {
+        font-size: 21px;
+        margin-bottom: 2px;
+        color: #F4F0FF;
+    }
+
+    .brand-text p {
+        font-size: 10px;
+        letter-spacing: 1.5px;
+        color: var(--color-accent);
+    }
+
+    .header-label {
+        font-size: 10px;
+        letter-spacing: 1.5px;
+        color: var(--color-text-light);
+    }
+
+    /* NAVIGATION */
+
+    .main-navigation {
+        position: relative;
+        z-index: 1;
+        background: var(--color-surface);
+        border-bottom: 1px solid var(--color-border);
+    }
+
+    .navigation-inner {
+        display: flex;
+        align-items: center;
+        gap: 32px;
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 28px;
+    }
+
+    .nav-item {
+        position: relative;
+        padding: 16px 2px;
+        background: transparent;
+        color: var(--color-text-light);
+        font-size: 13px;
+        font-weight: 500;
+    }
+
+    .nav-item:hover {
+        color: var(--color-primary);
+    }
+
+    .nav-item.active {
+        color: var(--color-primary);
+        font-weight: 600;
+    }
+
+    .nav-item.active::after {
+        content: "";
+        position: absolute;
+        bottom: -1px;
+        left: 0;
+        width: 100%;
+        height: 2px;
+        background: var(--color-primary);
+    }
+
+    /* MAIN CONTENT */
+
+    .app-container {
+        position: relative;
+        z-index: 1;
+        padding-top: 30px;
+    }
+
+    .app-section {
+        width: 100%;
+    }
+
+    .editorial-label {
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 2px;
+        color: var(--color-accent);
+        margin-bottom: 20px;
+    }
+
+    .live-dot {
+        display: inline-block;
+        width: 7px;
+        height: 7px;
+        background: var(--color-success);
+        border-radius: 50%;
+        margin-right: 7px;
+        box-shadow: 0 0 9px var(--color-success);
+    }
+
+    /* HOME INTRO */
+
+    .home-intro {
+        padding: 5px 4px 30px;
+    }
+
+    .home-intro h2 {
+        font-size: clamp(38px, 10vw, 58px);
+        line-height: 0.98;
+        letter-spacing: -2.5px;
+        font-weight: 900;
+        margin: 0 0 18px;
+        transform: rotate(-1deg);
+    }
+
+    .home-intro h2 span,
+    .section-heading h2 span {
+        color: var(--color-primary);
+    }
+
+    .intro-description {
+        max-width: 260px;
+        font-size: 13px;
+        line-height: 1.7;
+        color: var(--color-text-light);
+        margin-left: 24px;
+    }
+
+    /* DAILY HOUSE */
+
+    .daily-house {
+        background: var(--color-surface);
+        border: 1px solid var(--color-border);
+        border-radius: 5px;
+        overflow: hidden;
+        transform: rotate(0.4deg);
+        box-shadow: 0 12px 35px rgba(0,0,0,0.25);
+    }
+
+    .daily-topline {
+        display: flex;
+        justify-content: space-between;
+        padding: 15px 14px;
+        font-size: 9px;
+        font-weight: 800;
+        letter-spacing: 1.5px;
+        color: var(--color-accent);
+    }
+
+    /* HOUSE IMAGE */
+
+    .house-image {
+        height: 255px;
+        position: relative;
+        overflow: hidden;
+        background: linear-gradient(145deg, #30204D 0%, #171329 48%, #090911 100%);
+    }
+
+    .house-image::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        opacity: 0.18;
+        background-image:
+            linear-gradient(rgba(255,255,255,0.12) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(255,255,255,0.12) 1px, transparent 1px);
+        background-size: 24px 24px;
+    }
+
+    .image-stamp {
+        position: absolute;
+        top: 18px;
+        left: 16px;
+        z-index: 3;
+        border: 1px solid var(--color-accent);
+        color: var(--color-accent);
+        padding: 7px 9px;
+        font-size: 9px;
+        line-height: 1.4;
+        font-weight: 900;
+        letter-spacing: 1px;
+        transform: rotate(-8deg);
+    }
+
+    /* HOUSE ILLUSTRATION */
+
+    .house-art {
+        position: absolute;
+        width: 230px;
+        height: 180px;
+        left: 50%;
+        top: 47%;
+        transform: translate(-50%, -50%) rotate(-3deg);
+    }
+
+    .house-roof {
+        position: absolute;
+        width: 170px;
+        height: 110px;
+        top: 0;
+        left: 30px;
+        background: var(--color-primary);
+        clip-path: polygon(50% 0, 100% 48%, 92% 58%, 50% 20%, 8% 58%, 0 48%);
+    }
+
+    .house-body {
+        position: absolute;
+        width: 150px;
+        height: 100px;
+        left: 40px;
+        top: 48px;
+        background: #D9C7A5;
+        border: 4px solid #F4F0FF;
+        box-shadow: 12px 12px 0 rgba(0,0,0,0.3);
+    }
+
+    .house-window {
+        position: absolute;
+        width: 29px;
+        height: 34px;
+        top: 17px;
+        background: #241044;
+        border: 3px solid #F4F0FF;
+    }
+
+    .window-left {
+        left: 12px;
+    }
+
+    .window-right {
+        right: 12px;
+    }
+
+    .house-door {
+        position: absolute;
+        width: 27px;
+        height: 55px;
+        bottom: 0;
+        left: 59px;
+        background: var(--color-primary-dark);
+        border: 2px solid #F4F0FF;
+    }
+
+    .house-ground {
+        position: absolute;
+        width: 240px;
+        height: 5px;
+        left: -5px;
+        bottom: 25px;
+        background: var(--color-accent);
+        transform: rotate(2deg);
+    }
+
+    .image-caption {
+        position: absolute;
+        bottom: 12px;
+        left: 14px;
+        right: 14px;
+        display: flex;
+        justify-content: space-between;
+        font-size: 8px;
+        font-weight: 800;
+        letter-spacing: 1px;
+        color: #F4F0FF;
+    }
+
+    /* HOUSE DETAILS */
+
+    .house-details {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        padding: 23px 18px 20px;
+    }
+
+    .detail-kicker {
+        font-size: 9px;
+        letter-spacing: 2px;
+        font-weight: 800;
+        color: var(--color-accent);
+        margin: 0 0 10px;
+    }
+
+    .house-details h3 {
+        font-size: 30px;
+        line-height: 0.98;
+        letter-spacing: -1px;
+        margin: 0;
+    }
+
+    .hunt-number {
+        font-size: 65px;
+        line-height: 0.8;
+        font-weight: 900;
+        color: var(--color-primary);
+        opacity: 0.8;
+        letter-spacing: -5px;
+    }
+
+    .house-footer {
+        border-top: 1px solid var(--color-border);
+        padding: 13px 16px;
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        font-size: 8px;
+        font-weight: 800;
+        letter-spacing: 1px;
+        color: var(--color-text-light);
+    }
+
+    /* BOTTOM NOTE */
+
+    .home-bottom-note {
+        display: flex;
+        align-items: flex-start;
+        gap: 13px;
+        margin: 35px 5px 25px;
+        padding: 15px 0;
+        border-top: 1px solid var(--color-border);
+    }
+
+    .note-symbol {
+        font-size: 22px;
+        color: var(--color-accent);
+    }
+
+    .home-bottom-note p {
+        font-size: 11px;
+        line-height: 1.6;
+        color: var(--color-text-light);
+        margin: 0;
+        max-width: 290px;
+    }
+
+    /* OTHER SECTIONS */
+
+    .section-heading {
+        margin-bottom: 28px;
+    }
+
+    .section-heading h2 {
+        font-size: 38px;
+        line-height: 1;
+        letter-spacing: -1.5px;
+        margin: 0 0 12px;
+    }
+
+    .section-heading p {
+        font-size: 13px;
+        color: var(--color-text-light);
+    }
+
+    /* MOBILE */
+
+    @media (max-width: 768px) {
+        .app-container {
+            padding: 20px 16px;
+        }
+
+        .card {
+            padding: 18px;
+        }
+
+        h1 {
+            font-size: 28px;
+        }
+    }
+
+    @media (max-width: 600px) {
+        .app-header {
+            padding: 18px 16px;
+        }
+
+        .header-label {
+            display: none;
+        }
+
+        .brand-text h1 {
+            font-size: 18px;
+        }
+
+        .navigation-inner {
+            gap: 24px;
+            padding: 0 16px;
+        }
+    }
+    </style>
 </head>
 
 <body>
 
-<!-- =========================================================
-     BLOCK 1 — BACKGROUND VIDEO
-========================================================= -->
+<div class="page-shell">
 
-<div class="city-background" aria-hidden="true">
-    <video autoplay muted loop playsinline webkit-playsinline preload="auto">
-        <source src="nyc-night.mp4.mp4" type="video/mp4">
-    </video>
-    <div class="city-overlay"></div>
-</div>
+    <!-- BACKGROUND VIDEO -->
 
-
-<!-- =========================================================
-     BLOCK 2 — GLOBAL DESIGN SYSTEM
-========================================================= -->
-
-<style>
-
-:root {
-    --color-background: #080810;
-    --color-surface: #11101D;
-    --color-primary: #8B35FF;
-    --color-primary-dark: #6420C5;
-    --color-accent: #E5B94F;
-    --color-text: #F4F0FF;
-    --color-text-light: #AAA2BD;
-    --color-border: #302344;
-    --color-success: #53E6A5;
-    --color-error: #FF5470;
-}
-
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
-
-html {
-    scroll-behavior: smooth;
-    min-height: 100%;
-}
-
-body {
-    position: relative;
-    isolation: isolate;
-    font-family: 'Inter', sans-serif;
-    background: transparent;
-    color: var(--color-text);
-    line-height: 1.6;
-    min-height: 100vh;
-}
-
-h1, h2, h3, h4 {
-    font-family: 'Playfair Display', serif;
-    font-weight: 600;
-    line-height: 1.2;
-    color: var(--color-text);
-}
-
-p {
-    color: var(--color-text-light);
-    font-size: 14px;
-}
-
-button {
-    font-family: 'Inter', sans-serif;
-    cursor: pointer;
-    border: none;
-    transition: all 0.2s ease;
-}
-
-.primary-button {
-    background: var(--color-primary);
-    color: white;
-    padding: 11px 20px;
-    border-radius: 8px;
-    font-size: 13px;
-    font-weight: 600;
-    box-shadow: 0 0 14px rgba(139, 53, 255, 0.25);
-}
-
-.primary-button:hover {
-    background: var(--color-primary-dark);
-    box-shadow: 0 0 20px rgba(139, 53, 255, 0.45);
-}
-
-.secondary-button {
-    background: var(--color-surface);
-    color: var(--color-text);
-    border: 1px solid var(--color-border);
-    padding: 11px 20px;
-    border-radius: 8px;
-    font-size: 13px;
-    font-weight: 500;
-}
-
-.secondary-button:hover {
-    border-color: var(--color-accent);
-}
-
-.card {
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: 12px;
-    padding: 24px;
-    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.25);
-}
-
-.app-container {
-    width: 100%;
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 32px 28px;
-}
-
-.section-spacing {
-    margin-bottom: 32px;
-}
-
-.hidden {
-    display: none !important;
-}
-
-@media (max-width: 768px) {
-    .app-container {
-        padding: 20px 16px;
-    }
-
-    .card {
-        padding: 18px;
-    }
-
-    h1 {
-        font-size: 28px;
-    }
-}
-
-</style>
-
-
-<!-- =========================================================
-     BLOCK 3 — BACKGROUND VIDEO DESIGN
-========================================================= -->
-
-<style>
-
-.city-background {
-    position: fixed;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    overflow: hidden;
-    z-index: -1;
-    pointer-events: none;
-    background: #080810;
-}
-
-.city-background video {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center;
-    pointer-events: none;
-}
-
-.city-overlay {
-    position: absolute;
-    inset: 0;
-    background: rgba(8, 8, 16, 0.48);
-}
-
-</style>
-
-
-<!-- =========================================================
-     BLOCK 4 — MAIN APP HEADER
-========================================================= -->
-
-<header class="app-header">
-
-    <div class="header-brand">
-        <div class="brand-mark">H</div>
-
-        <div class="brand-text">
-            <h1>House Health Hunt</h1>
-            <p>EXPLORE. DISCOVER. CONNECT.</p>
-        </div>
+    <div class="city-background" aria-hidden="true">
+        <video autoplay muted loop playsinline preload="metadata">
+            <source src="nyc-night.mp4.mp4" type="video/mp4">
+        </video>
+        <div class="city-overlay"></div>
     </div>
 
-    <div class="header-right">
-        <span class="header-label">A DAILY DISCOVERY EXPERIENCE</span>
-    </div>
+    <!-- APP CONTENT -->
 
-</header>
+    <div class="app-content">
 
-<style>
+        <header class="app-header">
+            <div class="header-brand">
+                <div class="brand-mark">H</div>
 
-.app-header {
-    position: relative;
-    z-index: 1;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 24px 32px;
-    background: linear-gradient(110deg, #100C1D, #171027);
-    border-bottom: 1px solid var(--color-border);
-    box-shadow: 0 4px 24px rgba(139, 53, 255, 0.12);
-}
-
-.header-brand {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-}
-
-.brand-mark {
-    width: 44px;
-    height: 44px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: linear-gradient(135deg, #A855FF, #6420C5);
-    color: white;
-    border: 1px solid #C16BFF;
-    border-radius: 10px;
-    font-family: 'Playfair Display', serif;
-    font-size: 24px;
-    font-weight: 700;
-    box-shadow: 0 0 18px rgba(139, 53, 255, 0.4);
-}
-
-.brand-text h1 {
-    font-size: 21px;
-    margin-bottom: 2px;
-    color: #F4F0FF;
-}
-
-.brand-text p {
-    font-size: 10px;
-    letter-spacing: 1.5px;
-    color: var(--color-accent);
-}
-
-.header-label {
-    font-size: 10px;
-    letter-spacing: 1.5px;
-    color: var(--color-text-light);
-}
-
-@media (max-width: 600px) {
-    .app-header {
-        padding: 18px 16px;
-    }
-
-    .header-label {
-        display: none;
-    }
-
-    .brand-text h1 {
-        font-size: 18px;
-    }
-}
-
-</style>
-
-
-<!-- =========================================================
-     BLOCK 5 — NAVIGATION STRUCTURE
-========================================================= -->
-
-<nav class="main-navigation">
-
-    <div class="navigation-inner">
-
-        <button class="nav-item active" data-tab="home">Home</button>
-        <button class="nav-item" data-tab="challenges">Challenges</button>
-        <button class="nav-item" data-tab="leaderboards">Leaderboards</button>
-
-    </div>
-
-</nav>
-
-<style>
-
-.main-navigation {
-    position: relative;
-    z-index: 1;
-    background: var(--color-surface);
-    border-bottom: 1px solid var(--color-border);
-}
-
-.navigation-inner {
-    display: flex;
-    align-items: center;
-    gap: 32px;
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 0 28px;
-}
-
-.nav-item {
-    position: relative;
-    padding: 16px 2px;
-    background: transparent;
-    color: var(--color-text-light);
-    font-size: 13px;
-    font-weight: 500;
-}
-
-.nav-item:hover {
-    color: var(--color-primary);
-}
-
-.nav-item.active {
-    color: var(--color-primary);
-    font-weight: 600;
-}
-
-.nav-item.active::after {
-    content: "";
-    position: absolute;
-    bottom: -1px;
-    left: 0;
-    width: 100%;
-    height: 2px;
-    background: var(--color-primary);
-}
-
-@media (max-width: 600px) {
-    .navigation-inner {
-        gap: 24px;
-        padding: 0 16px;
-    }
-}
-
-</style>
-
-
-<!-- =========================================================
-     BLOCK 6 — MAIN CONTENT STRUCTURE
-========================================================= -->
-
-<main class="app-container">
-
-    <section id="home" class="app-section">
-
-        <div class="home-intro">
-            <div class="editorial-label">
-                <span class="live-dot"></span>
-                THE DAILY EDITION / 001
+                <div class="brand-text">
+                    <h1>House Health Hunt</h1>
+                    <p>EXPLORE. DISCOVER. CONNECT.</p>
+                </div>
             </div>
 
-            <h2>Look closer.<br><span>Find something.</span></h2>
-
-            <p class="intro-description">
-                A city full of stories. One house waiting to be found.
-            </p>
-        </div>
-
-        <div class="daily-house">
-
-            <div class="daily-topline">
-                <span>01 — TODAY'S HOUSE</span>
-                <span>DAILY HUNT</span>
+            <div class="header-right">
+                <span class="header-label">A DAILY DISCOVERY EXPERIENCE</span>
             </div>
+        </header>
 
-            <div class="house-image">
+        <nav class="main-navigation">
+            <div class="navigation-inner">
+                <button class="nav-item active" data-tab="home">Home</button>
+                <button class="nav-item" data-tab="challenges">Challenges</button>
+                <button class="nav-item" data-tab="leaderboards">Leaderboards</button>
+            </div>
+        </nav>
 
-                <div class="image-stamp">HHH<br>ARCHIVE</div>
+        <main class="app-container">
 
-                <div class="house-art">
-                    <div class="house-roof"></div>
+            <section id="home" class="app-section">
 
-                    <div class="house-body">
-                        <div class="house-window window-left"></div>
-                        <div class="house-door"></div>
-                        <div class="house-window window-right"></div>
+                <div class="home-intro">
+                    <div class="editorial-label">
+                        <span class="live-dot"></span>
+                        THE DAILY EDITION / 001
                     </div>
 
-                    <div class="house-ground"></div>
+                    <h2>Look closer.<br><span>Find something.</span></h2>
+
+                    <p class="intro-description">
+                        A city full of stories. One house waiting to be found.
+                    </p>
                 </div>
 
-                <div class="image-caption">
-                    <span>FIG. 001</span>
-                    <span>THE HOUSE IS OUT THERE</span>
+                <div class="daily-house">
+
+                    <div class="daily-topline">
+                        <span>01 — TODAY'S HOUSE</span>
+                        <span>DAILY HUNT</span>
+                    </div>
+
+                    <div class="house-image">
+                        <div class="image-stamp">HHH<br>ARCHIVE</div>
+
+                        <div class="house-art">
+                            <div class="house-roof"></div>
+
+                            <div class="house-body">
+                                <div class="house-window window-left"></div>
+                                <div class="house-door"></div>
+                                <div class="house-window window-right"></div>
+                            </div>
+
+                            <div class="house-ground"></div>
+                        </div>
+
+                        <div class="image-caption">
+                            <span>FIG. 001</span>
+                            <span>THE HOUSE IS OUT THERE</span>
+                        </div>
+                    </div>
+
+                    <div class="house-details">
+                        <div>
+                            <p class="detail-kicker">YOUR MISSION</p>
+                            <h3>Can you find<br>this house?</h3>
+                        </div>
+
+                        <div class="hunt-number">01</div>
+                    </div>
+
+                    <div class="house-footer">
+                        <span>ONE HOUSE. ONE DAY.</span>
+                        <span>DAILY CHALLENGE ↗</span>
+                    </div>
+
                 </div>
 
-            </div>
-
-            <div class="house-details">
-
-                <div>
-                    <p class="detail-kicker">YOUR MISSION</p>
-                    <h3>Can you find<br>this house?</h3>
+                <div class="home-bottom-note">
+                    <span class="note-symbol">✳</span>
+                    <p>
+                        Explore carefully. Only visit participating properties
+                        or locations where you have permission.
+                    </p>
                 </div>
 
-                <div class="hunt-number">01</div>
+            </section>
 
-            </div>
+            <section id="challenges" class="app-section hidden">
 
-            <div class="house-footer">
-                <span>ONE HOUSE. ONE DAY.</span>
-                <span>DAILY CHALLENGE ↗</span>
-            </div>
+                <div class="editorial-label">THE COLLECTION / 02</div>
 
-        </div>
+                <div class="section-heading">
+                    <h2>Go beyond<br><span>the daily hunt.</span></h2>
+                    <p>Discover new ways to explore.</p>
+                </div>
 
-        <div class="home-bottom-note">
-            <span class="note-symbol">✳</span>
-            <p>
-                Explore carefully. Only visit participating properties
-                or locations where you have permission.
-            </p>
-        </div>
+                <div class="card">
+                    <p>Challenges will appear here.</p>
+                </div>
 
-    </section>
+            </section>
 
+            <section id="leaderboards" class="app-section hidden">
 
-    <section id="challenges" class="app-section hidden">
+                <div class="editorial-label">THE STANDINGS / 03</div>
 
-        <div class="editorial-label">THE COLLECTION / 02</div>
+                <div class="section-heading">
+                    <h2>Who's finding<br><span>their way?</span></h2>
+                    <p>See how participants are doing.</p>
+                </div>
 
-        <div class="section-heading">
-            <h2>Go beyond<br><span>the daily hunt.</span></h2>
-            <p>Discover new ways to explore.</p>
-        </div>
+                <div class="card">
+                    <p>Leaderboards will appear here.</p>
+                </div>
 
-        <div class="card">
-            <p>Challenges will appear here.</p>
-        </div>
+            </section>
 
-    </section>
+        </main>
 
-
-    <section id="leaderboards" class="app-section hidden">
-
-        <div class="editorial-label">THE STANDINGS / 03</div>
-
-        <div class="section-heading">
-            <h2>Who's finding<br><span>their way?</span></h2>
-            <p>See how participants are doing.</p>
-        </div>
-
-        <div class="card">
-            <p>Leaderboards will appear here.</p>
-        </div>
-
-    </section>
-
-</main>
-
-
-<style>
-
-/* MAIN CONTENT */
-
-.app-container {
-    position: relative;
-    z-index: 1;
-    padding-top: 30px;
-}
-
-.app-section {
-    width: 100%;
-}
-
-.editorial-label {
-    font-size: 10px;
-    font-weight: 800;
-    letter-spacing: 2px;
-    color: var(--color-accent);
-    margin-bottom: 20px;
-}
-
-.live-dot {
-    display: inline-block;
-    width: 7px;
-    height: 7px;
-    background: var(--color-success);
-    border-radius: 50%;
-    margin-right: 7px;
-    box-shadow: 0 0 9px var(--color-success);
-}
-
-/* HOME INTRO */
-
-.home-intro {
-    padding: 5px 4px 30px;
-}
-
-.home-intro h2 {
-    font-size: clamp(38px, 10vw, 58px);
-    line-height: 0.98;
-    letter-spacing: -2.5px;
-    font-weight: 900;
-    margin: 0 0 18px;
-    transform: rotate(-1deg);
-}
-
-.home-intro h2 span,
-.section-heading h2 span {
-    color: var(--color-primary);
-}
-
-.intro-description {
-    max-width: 260px;
-    font-size: 13px;
-    line-height: 1.7;
-    color: var(--color-text-light);
-    margin-left: 24px;
-}
-
-/* DAILY HOUSE */
-
-.daily-house {
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: 5px;
-    overflow: hidden;
-    transform: rotate(0.4deg);
-    box-shadow: 0 12px 35px rgba(0,0,0,0.25);
-}
-
-.daily-topline {
-    display: flex;
-    justify-content: space-between;
-    padding: 15px 14px;
-    font-size: 9px;
-    font-weight: 800;
-    letter-spacing: 1.5px;
-    color: var(--color-accent);
-}
-
-/* HOUSE IMAGE */
-
-.house-image {
-    height: 255px;
-    position: relative;
-    overflow: hidden;
-    background: linear-gradient(145deg, #30204D 0%, #171329 48%, #090911 100%);
-}
-
-.house-image::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    opacity: 0.18;
-    background-image:
-        linear-gradient(rgba(255,255,255,0.12) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255,255,255,0.12) 1px, transparent 1px);
-    background-size: 24px 24px;
-}
-
-.image-stamp {
-    position: absolute;
-    top: 18px;
-    left: 16px;
-    z-index: 3;
-    border: 1px solid var(--color-accent);
-    color: var(--color-accent);
-    padding: 7px 9px;
-    font-size: 9px;
-    line-height: 1.4;
-    font-weight: 900;
-    letter-spacing: 1px;
-    transform: rotate(-8deg);
-}
-
-/* HOUSE ILLUSTRATION */
-
-.house-art {
-    position: absolute;
-    width: 230px;
-    height: 180px;
-    left: 50%;
-    top: 47%;
-    transform: translate(-50%, -50%) rotate(-3deg);
-}
-
-.house-roof {
-    position: absolute;
-    width: 170px;
-    height: 110px;
-    top: 0;
-    left: 30px;
-    background: var(--color-primary);
-    clip-path: polygon(50% 0, 100% 48%, 92% 58%, 50% 20%, 8% 58%, 0 48%);
-}
-
-.house-body {
-    position: absolute;
-    width: 150px;
-    height: 100px;
-    left: 40px;
-    top: 48px;
-    background: #D9C7A5;
-    border: 4px solid #F4F0FF;
-    box-shadow: 12px 12px 0 rgba(0,0,0,0.3);
-}
-
-.house-window {
-    position: absolute;
-    width: 29px;
-    height: 34px;
-    top: 17px;
-    background: #241044;
-    border: 3px solid #F4F0FF;
-}
-
-.window-left {
-    left: 12px;
-}
-
-.window-right {
-    right: 12px;
-}
-
-.house-door {
-    position: absolute;
-    width: 27px;
-    height: 55px;
-    bottom: 0;
-    left: 59px;
-    background: var(--color-primary-dark);
-    border: 2px solid #F4F0FF;
-}
-
-.house-ground {
-    position: absolute;
-    width: 240px;
-    height: 5px;
-    left: -5px;
-    bottom: 25px;
-    background: var(--color-accent);
-    transform: rotate(2deg);
-}
-
-.image-caption {
-    position: absolute;
-    bottom: 12px;
-    left: 14px;
-    right: 14px;
-    display: flex;
-    justify-content: space-between;
-    font-size: 8px;
-    font-weight: 800;
-    letter-spacing: 1px;
-    color: #F4F0FF;
-}
-
-/* HOUSE DETAILS */
-
-.house-details {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    padding: 23px 18px 20px;
-}
-
-.detail-kicker {
-    font-size: 9px;
-    letter-spacing: 2px;
-    font-weight: 800;
-    color: var(--color-accent);
-    margin: 0 0 10px;
-}
-
-.house-details h3 {
-    font-size: 30px;
-    line-height: 0.98;
-    letter-spacing: -1px;
-    margin: 0;
-}
-
-.hunt-number {
-    font-size: 65px;
-    line-height: 0.8;
-    font-weight: 900;
-    color: var(--color-primary);
-    opacity: 0.8;
-    letter-spacing: -5px;
-}
-
-.house-footer {
-    border-top: 1px solid var(--color-border);
-    padding: 13px 16px;
-    display: flex;
-    justify-content: space-between;
-    gap: 8px;
-    font-size: 8px;
-    font-weight: 800;
-    letter-spacing: 1px;
-    color: var(--color-text-light);
-}
-
-/* BOTTOM NOTE */
-
-.home-bottom-note {
-    display: flex;
-    align-items: flex-start;
-    gap: 13px;
-    margin: 35px 5px 25px;
-    padding: 15px 0;
-    border-top: 1px solid var(--color-border);
-}
-
-.note-symbol {
-    font-size: 22px;
-    color: var(--color-accent);
-}
-
-.home-bottom-note p {
-    font-size: 11px;
-    line-height: 1.6;
-    color: var(--color-text-light);
-    margin: 0;
-    max-width: 290px;
-}
-
-/* OTHER SECTIONS */
-
-.section-heading {
-    margin-bottom: 28px;
-}
-
-.section-heading h2 {
-    font-size: 38px;
-    line-height: 1;
-    letter-spacing: -1.5px;
-    margin: 0 0 12px;
-}
-
-.section-heading p {
-    font-size: 13px;
-    color: var(--color-text-light);
-}
-
-</style>
-
-
-<!-- =========================================================
-     BLOCK 7 — APP INITIALIZATION
-========================================================= -->
+    </div>
+</div>
 
 <script>
-
 const navigationButtons = document.querySelectorAll('.nav-item');
 const appSections = document.querySelectorAll('.app-section');
 
@@ -785,11 +748,10 @@ navigationButtons.forEach(button => {
         if (selectedSection) {
             selectedSection.classList.remove('hidden');
         }
-
     });
 });
 
-/* START MUTED BACKGROUND VIDEO */
+/* BACKGROUND VIDEO */
 
 const cityVideo = document.querySelector('.city-background video');
 
@@ -812,7 +774,6 @@ if (cityVideo) {
 }
 
 console.log('House Health Hunt initialized.');
-
 </script>
 
 </body>
