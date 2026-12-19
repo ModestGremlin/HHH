@@ -1,0 +1,528 @@
+<!-- =========================================================
+     BLOCK 1 — DOCUMENT FOUNDATION — START
+========================================================= -->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>House Health Hunt</title>
+
+    <meta name="description" content="House Health Hunt">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+
+</head>
+
+<body>
+
+
+<!-- =========================================================
+     BLOCK 1 — DOCUMENT FOUNDATION — END
+========================================================= -->
+
+
+
+<!-- =========================================================
+     BLOCK 2 — GLOBAL DESIGN SYSTEM — START
+========================================================= -->
+
+<style>
+
+/* ---------------------------------------------------------
+   1. COLOUR PALETTE
+--------------------------------------------------------- */
+
+:root {
+    --color-background: #F8F7F4;
+    --color-surface: #FFFFFF;
+
+    --color-primary: #8A1B2E;
+    --color-primary-dark: #681323;
+
+    --color-accent: #C5A46D;
+
+    --color-text: #292725;
+    --color-text-light: #77716D;
+
+    --color-border: #EAE6E0;
+
+    --color-success: #527A62;
+    --color-error: #A94442;
+}
+
+
+/* ---------------------------------------------------------
+   2. GLOBAL RESET
+--------------------------------------------------------- */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    background: var(--color-background);
+    color: var(--color-text);
+    line-height: 1.6;
+    min-height: 100vh;
+}
+
+
+/* ---------------------------------------------------------
+   3. TYPOGRAPHY
+--------------------------------------------------------- */
+
+h1, h2, h3, h4 {
+    font-family: 'Playfair Display', serif;
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--color-text);
+}
+
+p {
+    color: var(--color-text-light);
+    font-size: 14px;
+}
+
+
+/* ---------------------------------------------------------
+   4. BUTTONS
+--------------------------------------------------------- */
+
+button {
+    font-family: 'Inter', sans-serif;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s ease;
+}
+
+.primary-button {
+    background: var(--color-primary);
+    color: white;
+    padding: 11px 20px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.primary-button:hover {
+    background: var(--color-primary-dark);
+}
+
+.secondary-button {
+    background: white;
+    color: var(--color-text);
+    border: 1px solid var(--color-border);
+    padding: 11px 20px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.secondary-button:hover {
+    background: var(--color-background);
+}
+
+
+/* ---------------------------------------------------------
+   5. CARDS
+--------------------------------------------------------- */
+
+.card {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.025);
+}
+
+
+/* ---------------------------------------------------------
+   6. GENERAL LAYOUT
+--------------------------------------------------------- */
+
+.app-container {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 32px 28px;
+}
+
+.section-spacing {
+    margin-bottom: 32px;
+}
+
+
+/* ---------------------------------------------------------
+   7. RESPONSIVE DESIGN
+--------------------------------------------------------- */
+
+@media (max-width: 768px) {
+
+    .app-container {
+        padding: 20px 16px;
+    }
+
+    .card {
+        padding: 18px;
+    }
+
+    h1 {
+        font-size: 28px;
+    }
+
+}
+
+
+/* ---------------------------------------------------------
+   8. HIDDEN ELEMENTS
+--------------------------------------------------------- */
+
+.hidden {
+    display: none !important;
+}
+
+</style>
+
+
+<!-- =========================================================
+     BLOCK 2 — GLOBAL DESIGN SYSTEM — END
+========================================================= -->
+
+
+<!-- =========================================================
+     BLOCK 3 — MAIN APP HEADER — START
+========================================================= -->
+
+<header class="app-header">
+
+    <div class="header-brand">
+        <div class="brand-mark">H</div>
+
+        <div class="brand-text">
+            <h1>House Health Hunt</h1>
+            <p>Explore. Discover. Connect.</p>
+        </div>
+    </div>
+
+    <div class="header-right">
+        <span class="header-label">A daily discovery experience</span>
+    </div>
+
+</header>
+
+<style>
+
+/* ---------------------------------------------------------
+   HEADER DESIGN
+--------------------------------------------------------- */
+
+.app-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 24px 32px;
+    background: var(--color-surface);
+    border-bottom: 1px solid var(--color-border);
+}
+
+.header-brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.brand-mark {
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--color-primary);
+    color: white;
+    border-radius: 10px;
+    font-family: 'Playfair Display', serif;
+    font-size: 24px;
+    font-weight: 700;
+}
+
+.brand-text h1 {
+    font-size: 21px;
+    margin-bottom: 2px;
+}
+
+.brand-text p {
+    font-size: 11px;
+    letter-spacing: 0.5px;
+}
+
+.header-label {
+    font-size: 12px;
+    color: var(--color-text-light);
+}
+
+@media (max-width: 600px) {
+    .app-header {
+        padding: 18px 16px;
+    }
+
+    .header-label {
+        display: none;
+    }
+
+    .brand-text h1 {
+        font-size: 18px;
+    }
+}
+
+</style>
+
+
+<!-- =========================================================
+     BLOCK 3 — MAIN APP HEADER — END
+========================================================= -->
+
+
+<!-- =========================================================
+     BLOCK 4 — NAVIGATION STRUCTURE — START
+========================================================= -->
+
+<nav class="main-navigation">
+
+    <div class="navigation-inner">
+
+        <button class="nav-item active" data-tab="home">
+            Home
+        </button>
+
+        <button class="nav-item" data-tab="challenges">
+            Challenges
+        </button>
+
+        <button class="nav-item" data-tab="leaderboards">
+            Leaderboards
+        </button>
+
+    </div>
+
+</nav>
+
+<style>
+
+/* ---------------------------------------------------------
+   NAVIGATION DESIGN
+--------------------------------------------------------- */
+
+.main-navigation {
+    background: var(--color-surface);
+    border-bottom: 1px solid var(--color-border);
+}
+
+.navigation-inner {
+    display: flex;
+    align-items: center;
+    gap: 32px;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 28px;
+}
+
+.nav-item {
+    position: relative;
+    padding: 16px 2px;
+    background: transparent;
+    color: var(--color-text-light);
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.nav-item:hover {
+    color: var(--color-primary);
+}
+
+.nav-item.active {
+    color: var(--color-primary);
+    font-weight: 600;
+}
+
+.nav-item.active::after {
+    content: "";
+    position: absolute;
+    bottom: -1px;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background: var(--color-primary);
+}
+
+@media (max-width: 600px) {
+    .navigation-inner {
+        gap: 24px;
+        padding: 0 16px;
+    }
+}
+
+</style>
+
+
+<!-- =========================================================
+     BLOCK 4 — NAVIGATION STRUCTURE — END
+========================================================= -->
+
+<!-- =========================================================
+     BLOCK 5 — MAIN CONTENT STRUCTURE — START
+========================================================= -->
+
+<main class="app-container">
+
+    <!-- HOME SECTION -->
+    <section id="home" class="app-section">
+
+        <div class="section-heading">
+            <h2>Welcome to House Health Hunt</h2>
+            <p>Your next discovery starts here.</p>
+        </div>
+
+        <div class="card">
+            <h3>Home</h3>
+            <p>The main experience will appear here.</p>
+        </div>
+
+    </section>
+
+
+    <!-- CHALLENGES SECTION -->
+    <section id="challenges" class="app-section hidden">
+
+        <div class="section-heading">
+            <h2>Challenges</h2>
+            <p>Explore the available challenges.</p>
+        </div>
+
+        <div class="card">
+            <p>Challenges will appear here.</p>
+        </div>
+
+    </section>
+
+
+    <!-- LEADERBOARDS SECTION -->
+    <section id="leaderboards" class="app-section hidden">
+
+        <div class="section-heading">
+            <h2>Leaderboards</h2>
+            <p>See how participants are doing.</p>
+        </div>
+
+        <div class="card">
+            <p>Leaderboards will appear here.</p>
+        </div>
+
+    </section>
+
+</main>
+
+
+<style>
+
+/* ---------------------------------------------------------
+   MAIN CONTENT DESIGN
+--------------------------------------------------------- */
+
+.app-section {
+    width: 100%;
+}
+
+.section-heading {
+    margin-bottom: 28px;
+}
+
+.section-heading h2 {
+    font-size: 30px;
+    margin-bottom: 8px;
+}
+
+.section-heading p {
+    font-size: 14px;
+}
+
+</style>
+
+
+<!-- =========================================================
+     BLOCK 5 — MAIN CONTENT STRUCTURE — END
+========================================================= -->
+<!-- =========================================================
+     BLOCK 6 — APP INITIALIZATION — START
+========================================================= -->
+
+<script>
+
+/* ---------------------------------------------------------
+   1. NAVIGATION
+--------------------------------------------------------- */
+
+const navigationButtons = document.querySelectorAll('.nav-item');
+const appSections = document.querySelectorAll('.app-section');
+
+navigationButtons.forEach(button => {
+
+    button.addEventListener('click', () => {
+
+        const selectedTab = button.dataset.tab;
+
+        // Update active navigation button
+        navigationButtons.forEach(nav => {
+            nav.classList.remove('active');
+        });
+
+        button.classList.add('active');
+
+        // Display selected section
+        appSections.forEach(section => {
+            section.classList.add('hidden');
+        });
+
+        const selectedSection = document.getElementById(selectedTab);
+
+        if (selectedSection) {
+            selectedSection.classList.remove('hidden');
+        }
+
+    });
+
+});
+
+
+/* ---------------------------------------------------------
+   2. APPLICATION INITIALIZATION
+--------------------------------------------------------- */
+
+document.addEventListener('DOMContentLoaded', () => {
+
+    console.log('House Health Hunt initialized.');
+
+});
+
+</script>
+
+
+<!-- =========================================================
+     BLOCK 6 — APP INITIALIZATION — END
+========================================================= -->
+
+</body>
+</html>
