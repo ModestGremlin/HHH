@@ -599,6 +599,7 @@
 
     <div class="city-background" aria-hidden="true">
         <video
+            src="nyc-night.mp4.mp4"
             autoplay
             muted
             loop
@@ -606,9 +607,7 @@
             webkit-playsinline
             preload="auto"
             poster="nyc-poster.png"
-        >
-            <source src="nyc-night.mp4.mp4" type="video/mp4">
-        </video>
+        ></video>
 
         <div class="city-overlay"></div>
     </div>
@@ -867,9 +866,19 @@
     if (cityVideo) {
         cityVideo.muted = true;
         cityVideo.defaultMuted = true;
+        cityVideo.autoplay = true;
+        cityVideo.loop = true;
         cityVideo.playsInline = true;
 
+        cityVideo.setAttribute('muted', '');
+        cityVideo.setAttribute('playsinline', '');
+        cityVideo.setAttribute('webkit-playsinline', '');
+
         const playBackgroundVideo = () => {
+            if (document.hidden || !cityVideo.paused) {
+                return;
+            }
+
             const playback = cityVideo.play();
 
             if (playback !== undefined) {
@@ -879,24 +888,30 @@
             }
         };
 
-        // Try playback when the page loads.
-        if (document.readyState === 'complete') {
-            playBackgroundVideo();
-        } else {
-            window.addEventListener('load', playBackgroundVideo, {
-                once: true
-            });
-        }
+        // Start loading the video.
+        cityVideo.load();
 
-        // Retry when the browser makes the video playable.
+        // Try when the first frame is available.
+        cityVideo.addEventListener('loadeddata', playBackgroundVideo);
+
+        // Try again when Safari can play it.
         cityVideo.addEventListener('canplay', playBackgroundVideo);
 
-        // Retry when returning to the page.
+        // Try when the page finishes loading.
+        window.addEventListener('load', playBackgroundVideo);
+
+        // Try when Safari restores the page.
+        window.addEventListener('pageshow', playBackgroundVideo);
+
+        // Retry if the page becomes visible again.
         document.addEventListener('visibilitychange', () => {
-            if (!document.hidden && cityVideo.paused) {
+            if (!document.hidden) {
                 playBackgroundVideo();
             }
         });
+
+        // Try immediately if the video is already ready.
+        playBackgroundVideo();
     }
 
     console.log('House Health Hunt initialized.');
