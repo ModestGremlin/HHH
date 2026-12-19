@@ -875,23 +875,28 @@ document.addEventListener('DOMContentLoaded', () => {
 ========================================================= -->
 
 <div class="city-background">
-    <video autoplay muted loop playsinline>
+    <video autoplay muted loop playsinline preload="auto">
         <source src="nyc-night.mp4.mp4" type="video/mp4">
     </video>
 </div>
 
 <style>
 
-/* CITY BACKGROUND */
+/* BACKGROUND VIDEO */
+
+body {
+    background: transparent !important;
+}
 
 .city-background {
     position: fixed;
     inset: 0;
     width: 100%;
-    height: 100vh;
+    height: 100%;
     overflow: hidden;
-    z-index: 0;
+    z-index: -1;
     pointer-events: none;
+    background: #080810;
 }
 
 .city-background video {
@@ -905,11 +910,14 @@ document.addEventListener('DOMContentLoaded', () => {
     animation: cityDrift 90s linear infinite;
 }
 
+/* DARK OVERLAY */
+
 .city-background::after {
     content: "";
     position: absolute;
     inset: 0;
-    background: rgba(8, 8, 16, 0.48);
+    background: rgba(8, 8, 16, 0.45);
+    pointer-events: none;
 }
 
 /* SLOW UPWARD MOVEMENT */
@@ -924,18 +932,27 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 }
 
-/* KEEP APP CONTENT ABOVE VIDEO */
-
-header,
-main,
-nav,
-.app-container,
-.app-section {
-    position: relative;
-    z-index: 1;
-}
-
 </style>
+
+<script>
+
+/* ENSURE VIDEO STARTS */
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const cityVideo = document.querySelector(".city-background video");
+
+    if (cityVideo) {
+        cityVideo.muted = true;
+
+        cityVideo.play().catch(function(error) {
+            console.log("Video autoplay unavailable:", error);
+        });
+    }
+
+});
+
+</script>
 
 <!-- =========================================================
      BLOCK 7 — ANIMATED CITY BACKGROUND — END
