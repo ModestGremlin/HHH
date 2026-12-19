@@ -1,3 +1,6 @@
+<!-- =========================================================
+     BLOCK 1 — DOCUMENT FOUNDATION — START
+========================================================= -->
 
 <!DOCTYPE html>
 <html lang="en">
@@ -5,106 +8,144 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="House Health Hunt">
+    <meta name="theme-color" content="#080810">
+
     <title>House Health Hunt</title>
 
+    <!-- FONTS -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
 
+    <!-- FOUNDATION STYLES -->
     <style>
-    :root {
-        --color-background: #080810;
-        --color-surface: #11101D;
-        --color-primary: #8B35FF;
-        --color-primary-dark: #6420C5;
-        --color-accent: #E5B94F;
-        --color-text: #F4F0FF;
-        --color-text-light: #AAA2BD;
-        --color-border: #302344;
-        --color-success: #53E6A5;
-        --color-error: #FF5470;
-    }
+        :root {
+            --color-background: #080810;
+            --color-surface: #11101D;
+            --color-primary: #8B35FF;
+            --color-primary-dark: #6420C5;
+            --color-accent: #E5B94F;
+            --color-text: #F4F0FF;
+            --color-text-light: #AAA2BD;
+            --color-border: #302344;
+            --color-success: #53E6A5;
+            --color-error: #FF5470;
+        }
 
-    * {
-        margin: 0;
-        padding: 0;
-        box-sizing: border-box;
-    }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
 
-    html {
-        scroll-behavior: smooth;
-        min-height: 100%;
-    }
+        html {
+            min-height: 100%;
+            scroll-behavior: smooth;
+        }
 
-    body {
-        font-family: 'Inter', sans-serif;
-        background: #080810;
-        color: var(--color-text);
-        line-height: 1.6;
-        min-height: 100vh;
-    }
+        body {
+            position: relative;
+            isolation: isolate;
+            min-height: 100vh;
+            font-family: 'Inter', sans-serif;
+            background: var(--color-background);
+            color: var(--color-text);
+            line-height: 1.6;
+        }
 
-    .page-shell {
-        position: relative;
-        min-height: 100vh;
-        isolation: isolate;
-    }
+        /* BACKGROUND VIDEO LAYER */
 
-    /* BACKGROUND VIDEO */
+        .city-background {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            pointer-events: none;
+            background: var(--color-background);
+        }
 
-    .city-background {
-        position: fixed;
-        inset: 0;
-        width: 100%;
-        height: 100%;
-        overflow: hidden;
-        z-index: 0;
-        pointer-events: none;
-        background: #080810;
-    }
+        .city-background video {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+            pointer-events: none;
+        }
 
-    .city-background video {
-        position: absolute;
-        inset: 0;
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        object-position: center;
-        pointer-events: none;
-    }
+        .city-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(8, 8, 16, 0.48);
+        }
 
-    .city-overlay {
-        position: absolute;
-        inset: 0;
-        background: rgba(8, 8, 16, 0.48);
-    }
+        /* APP CONTENT LAYER */
 
-    /* APP LAYER */
+        .app-content {
+            position: relative;
+            z-index: 1;
+            min-height: 100vh;
+        }
 
-    .app-content {
-        position: relative;
-        z-index: 1;
-        min-height: 100vh;
-    }
+        /* GENERAL ELEMENTS */
 
-    h1, h2, h3, h4 {
-        font-family: 'Playfair Display', serif;
-        font-weight: 600;
-        line-height: 1.2;
-        color: var(--color-text);
-    }
+        h1, h2, h3, h4 {
+            font-family: 'Playfair Display', serif;
+            font-weight: 600;
+            line-height: 1.2;
+            color: var(--color-text);
+        }
 
-    p {
-        color: var(--color-text-light);
-        font-size: 14px;
-    }
+        p {
+            color: var(--color-text-light);
+            font-size: 14px;
+        }
 
-    button {
-        font-family: 'Inter', sans-serif;
-        cursor: pointer;
-        border: none;
-        transition: all 0.2s ease;
-    }
+        button {
+            font-family: 'Inter', sans-serif;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s ease;
+        }
+
+        .card {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.25);
+        }
+
+        .app-container {
+            position: relative;
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 30px 28px;
+        }
+
+        .app-section {
+            width: 100%;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+
+<!-- BLOCK 1 — DOCUMENT FOUNDATION — END -->
+
+
+
+<!-- =========================================================
+     BLOCK 2 — APP DESIGN — START
+========================================================= -->
+
+<style>
+    /* BUTTONS */
 
     .primary-button {
         background: var(--color-primary);
@@ -133,29 +174,6 @@
 
     .secondary-button:hover {
         border-color: var(--color-accent);
-    }
-
-    .card {
-        background: var(--color-surface);
-        border: 1px solid var(--color-border);
-        border-radius: 12px;
-        padding: 24px;
-        box-shadow: 0 4px 18px rgba(0, 0, 0, 0.25);
-    }
-
-    .app-container {
-        width: 100%;
-        max-width: 1200px;
-        margin: 0 auto;
-        padding: 32px 28px;
-    }
-
-    .section-spacing {
-        margin-bottom: 32px;
-    }
-
-    .hidden {
-        display: none !important;
     }
 
     /* HEADER */
@@ -197,7 +215,6 @@
     .brand-text h1 {
         font-size: 21px;
         margin-bottom: 2px;
-        color: #F4F0FF;
     }
 
     .brand-text p {
@@ -258,17 +275,7 @@
         background: var(--color-primary);
     }
 
-    /* MAIN CONTENT */
-
-    .app-container {
-        position: relative;
-        z-index: 1;
-        padding-top: 30px;
-    }
-
-    .app-section {
-        width: 100%;
-    }
+    /* EDITORIAL ELEMENTS */
 
     .editorial-label {
         font-size: 10px;
@@ -316,7 +323,7 @@
         margin-left: 24px;
     }
 
-    /* DAILY HOUSE */
+    /* DAILY HOUSE CARD */
 
     .daily-house {
         background: var(--color-surface);
@@ -575,19 +582,26 @@
             padding: 0 16px;
         }
     }
-    </style>
+</style>
+
+<!-- BLOCK 2 — APP DESIGN — END -->
+
+
+<!-- =========================================================
+     BLOCK 3 — PAGE STRUCTURE — START
+========================================================= -->
+
 </head>
 
 <body>
 
-<div class="page-shell">
-
     <!-- BACKGROUND VIDEO -->
 
     <div class="city-background" aria-hidden="true">
-        <video autoplay muted loop playsinline preload="metadata">
+        <video autoplay muted loop playsinline webkit-playsinline preload="auto">
             <source src="nyc-night.mp4.mp4" type="video/mp4">
         </video>
+
         <div class="city-overlay"></div>
     </div>
 
@@ -595,45 +609,78 @@
 
     <div class="app-content">
 
+        <!-- HEADER -->
+
         <header class="app-header">
+
             <div class="header-brand">
+
                 <div class="brand-mark">H</div>
 
                 <div class="brand-text">
                     <h1>House Health Hunt</h1>
                     <p>EXPLORE. DISCOVER. CONNECT.</p>
                 </div>
+
             </div>
 
             <div class="header-right">
-                <span class="header-label">A DAILY DISCOVERY EXPERIENCE</span>
+                <span class="header-label">
+                    A DAILY DISCOVERY EXPERIENCE
+                </span>
             </div>
+
         </header>
 
+        <!-- NAVIGATION -->
+
         <nav class="main-navigation">
+
             <div class="navigation-inner">
-                <button class="nav-item active" data-tab="home">Home</button>
-                <button class="nav-item" data-tab="challenges">Challenges</button>
-                <button class="nav-item" data-tab="leaderboards">Leaderboards</button>
+
+                <button class="nav-item active" data-tab="home">
+                    Home
+                </button>
+
+                <button class="nav-item" data-tab="challenges">
+                    Challenges
+                </button>
+
+                <button class="nav-item" data-tab="leaderboards">
+                    Leaderboards
+                </button>
+
             </div>
+
         </nav>
 
+        <!-- MAIN CONTENT -->
+
         <main class="app-container">
+
+            <!-- HOME TAB -->
 
             <section id="home" class="app-section">
 
                 <div class="home-intro">
+
                     <div class="editorial-label">
                         <span class="live-dot"></span>
                         THE DAILY EDITION / 001
                     </div>
 
-                    <h2>Look closer.<br><span>Find something.</span></h2>
+                    <h2>
+                        Look closer.<br>
+                        <span>Find something.</span>
+                    </h2>
 
                     <p class="intro-description">
                         A city full of stories. One house waiting to be found.
                     </p>
+
                 </div>
+
+                <!-- DAILY HOUSE -->
 
                 <div class="daily-house">
 
@@ -643,33 +690,50 @@
                     </div>
 
                     <div class="house-image">
-                        <div class="image-stamp">HHH<br>ARCHIVE</div>
+
+                        <div class="image-stamp">
+                            HHH<br>
+                            ARCHIVE
+                        </div>
 
                         <div class="house-art">
+
                             <div class="house-roof"></div>
 
                             <div class="house-body">
+
                                 <div class="house-window window-left"></div>
+
                                 <div class="house-door"></div>
+
                                 <div class="house-window window-right"></div>
+
                             </div>
 
                             <div class="house-ground"></div>
+
                         </div>
 
                         <div class="image-caption">
                             <span>FIG. 001</span>
                             <span>THE HOUSE IS OUT THERE</span>
                         </div>
+
                     </div>
 
                     <div class="house-details">
+
                         <div>
                             <p class="detail-kicker">YOUR MISSION</p>
-                            <h3>Can you find<br>this house?</h3>
+
+                            <h3>
+                                Can you find<br>
+                                this house?
+                            </h3>
                         </div>
 
                         <div class="hunt-number">01</div>
+
                     </div>
 
                     <div class="house-footer">
@@ -679,23 +743,40 @@
 
                 </div>
 
+                <!-- SAFETY NOTE -->
+
                 <div class="home-bottom-note">
+
                     <span class="note-symbol">✳</span>
+
                     <p>
                         Explore carefully. Only visit participating properties
                         or locations where you have permission.
                     </p>
+
                 </div>
 
             </section>
 
+            <!-- CHALLENGES TAB -->
+
             <section id="challenges" class="app-section hidden">
 
-                <div class="editorial-label">THE COLLECTION / 02</div>
+                <div class="editorial-label">
+                    THE COLLECTION / 02
+                </div>
 
                 <div class="section-heading">
-                    <h2>Go beyond<br><span>the daily hunt.</span></h2>
-                    <p>Discover new ways to explore.</p>
+
+                    <h2>
+                        Go beyond<br>
+                        <span>the daily hunt.</span>
+                    </h2>
+
+                    <p>
+                        Discover new ways to explore.
+                    </p>
+
                 </div>
 
                 <div class="card">
@@ -704,13 +785,25 @@
 
             </section>
 
+            <!-- LEADERBOARDS TAB -->
+
             <section id="leaderboards" class="app-section hidden">
 
-                <div class="editorial-label">THE STANDINGS / 03</div>
+                <div class="editorial-label">
+                    THE STANDINGS / 03
+                </div>
 
                 <div class="section-heading">
-                    <h2>Who's finding<br><span>their way?</span></h2>
-                    <p>See how participants are doing.</p>
+
+                    <h2>
+                        Who's finding<br>
+                        <span>their way?</span>
+                    </h2>
+
+                    <p>
+                        See how participants are doing.
+                    </p>
+
                 </div>
 
                 <div class="card">
@@ -722,59 +815,67 @@
         </main>
 
     </div>
-</div>
+
+<!-- BLOCK 3 — PAGE STRUCTURE — END -->
+
+Paste this immediately after Block 3.
+<!-- =========================================================
+     BLOCK 4 — INTERACTIONS & FINISH — START
+========================================================= -->
 
 <script>
-const navigationButtons = document.querySelectorAll('.nav-item');
-const appSections = document.querySelectorAll('.app-section');
+    const navigationButtons = document.querySelectorAll('.nav-item');
+    const appSections = document.querySelectorAll('.app-section');
 
-navigationButtons.forEach(button => {
-    button.addEventListener('click', () => {
+    navigationButtons.forEach(button => {
+        button.addEventListener('click', () => {
+            const selectedTab = button.dataset.tab;
 
-        const selectedTab = button.dataset.tab;
+            navigationButtons.forEach(nav =>
+                nav.classList.remove('active')
+            );
 
-        navigationButtons.forEach(nav => {
-            nav.classList.remove('active');
+            button.classList.add('active');
+
+            appSections.forEach(section =>
+                section.classList.add('hidden')
+            );
+
+            const selectedSection =
+                document.getElementById(selectedTab);
+
+            if (selectedSection) {
+                selectedSection.classList.remove('hidden');
+            }
         });
-
-        button.classList.add('active');
-
-        appSections.forEach(section => {
-            section.classList.add('hidden');
-        });
-
-        const selectedSection = document.getElementById(selectedTab);
-
-        if (selectedSection) {
-            selectedSection.classList.remove('hidden');
-        }
     });
-});
 
-/* BACKGROUND VIDEO */
+    const cityVideo =
+        document.querySelector('.city-background video');
 
-const cityVideo = document.querySelector('.city-background video');
+    if (cityVideo) {
+        cityVideo.muted = true;
+        cityVideo.playsInline = true;
 
-if (cityVideo) {
-    cityVideo.muted = true;
+        const startVideo = () => {
+            cityVideo.play().catch(error => {
+                console.log('Background playback unavailable:', error);
+            });
+        };
 
-    const startVideo = () => {
-        cityVideo.play().catch(error => {
-            console.log('Background playback unavailable:', error);
+        startVideo();
+
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden && cityVideo.paused) {
+                startVideo();
+            }
         });
-    };
+    }
 
-    startVideo();
-
-    document.addEventListener('visibilitychange', () => {
-        if (!document.hidden && cityVideo.paused) {
-            startVideo();
-        }
-    });
-}
-
-console.log('House Health Hunt initialized.');
+    console.log('House Health Hunt initialized.');
 </script>
 
 </body>
 </html>
+
+<!-- BLOCK 4 — INTERACTIONS & FINISH — END -->
