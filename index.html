@@ -598,7 +598,15 @@
     <!-- BACKGROUND VIDEO -->
 
     <div class="city-background" aria-hidden="true">
-        <video autoplay muted loop playsinline webkit-playsinline preload="auto">
+        <video
+            autoplay
+            muted
+            loop
+            playsinline
+            webkit-playsinline
+            preload="auto"
+            poster="nyc-poster.png"
+        >
             <source src="nyc-night.mp4.mp4" type="video/mp4">
         </video>
 
@@ -816,14 +824,18 @@
 
     </div>
 
-<!-- BLOCK 3 — PAGE STRUCTURE — END -->
-
-Paste this immediately after Block 3.
 <!-- =========================================================
-     BLOCK 4 — INTERACTIONS & FINISH — START
+     BLOCK 3 — PAGE STRUCTURE — END
+========================================================= -->
+
+
+
+<!-- =========================================================
+     BLOCK 4 — JAVASCRIPT — START
 ========================================================= -->
 
 <script>
+    // NAVIGATION
     const navigationButtons = document.querySelectorAll('.nav-item');
     const appSections = document.querySelectorAll('.app-section');
 
@@ -831,18 +843,17 @@ Paste this immediately after Block 3.
         button.addEventListener('click', () => {
             const selectedTab = button.dataset.tab;
 
-            navigationButtons.forEach(nav =>
-                nav.classList.remove('active')
-            );
+            navigationButtons.forEach(nav => {
+                nav.classList.remove('active');
+            });
 
             button.classList.add('active');
 
-            appSections.forEach(section =>
-                section.classList.add('hidden')
-            );
+            appSections.forEach(section => {
+                section.classList.add('hidden');
+            });
 
-            const selectedSection =
-                document.getElementById(selectedTab);
+            const selectedSection = document.getElementById(selectedTab);
 
             if (selectedSection) {
                 selectedSection.classList.remove('hidden');
@@ -850,24 +861,40 @@ Paste this immediately after Block 3.
         });
     });
 
-    const cityVideo =
-        document.querySelector('.city-background video');
+    // BACKGROUND VIDEO
+    const cityVideo = document.querySelector('.city-background video');
 
     if (cityVideo) {
         cityVideo.muted = true;
+        cityVideo.defaultMuted = true;
         cityVideo.playsInline = true;
 
-        const startVideo = () => {
-            cityVideo.play().catch(error => {
-                console.log('Background playback unavailable:', error);
-            });
+        const playBackgroundVideo = () => {
+            const playback = cityVideo.play();
+
+            if (playback !== undefined) {
+                playback.catch(error => {
+                    console.log('Background video playback:', error);
+                });
+            }
         };
 
-        startVideo();
+        // Try playback when the page loads.
+        if (document.readyState === 'complete') {
+            playBackgroundVideo();
+        } else {
+            window.addEventListener('load', playBackgroundVideo, {
+                once: true
+            });
+        }
 
+        // Retry when the browser makes the video playable.
+        cityVideo.addEventListener('canplay', playBackgroundVideo);
+
+        // Retry when returning to the page.
         document.addEventListener('visibilitychange', () => {
             if (!document.hidden && cityVideo.paused) {
-                startVideo();
+                playBackgroundVideo();
             }
         });
     }
@@ -875,7 +902,6 @@ Paste this immediately after Block 3.
     console.log('House Health Hunt initialized.');
 </script>
 
-</body>
-</html>
-
-<!-- BLOCK 4 — INTERACTIONS & FINISH — END -->
+<!-- =========================================================
+     BLOCK 4 — JAVASCRIPT — END
+========================================================= -->
