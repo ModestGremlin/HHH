@@ -824,7 +824,10 @@
 ========================================================= -->
 
 <script>
+    // =====================================================
     // NAVIGATION
+    // =====================================================
+
     const navigationButtons = document.querySelectorAll('.nav-item');
     const appSections = document.querySelectorAll('.app-section');
 
@@ -850,7 +853,62 @@
         });
     });
 
+
+    // =====================================================
+    // SUPABASE CONNECTION
+    // =====================================================
+
+    const SUPABASE_URL = 'https://bhhvexxbmzmfyztafknr.supabase.co';
+
+    const SUPABASE_KEY = 'sb_publishable_FdGEDvxd15LltbqMxcUg6A_gfY5Ge5L';
+
+    async function loadDailyDiscovery() {
+
+        const discoveryImage = document.getElementById('daily-discovery-image');
+
+        if (!discoveryImage) {
+            console.error('Daily discovery image element not found.');
+            return;
+        }
+
+        if (!window.supabase) {
+            console.error('Supabase library failed to load.');
+            return;
+        }
+
+        try {
+            const supabaseClient = window.supabase.createClient(
+                SUPABASE_URL,
+                SUPABASE_KEY
+            );
+
+            const { data, error } = await supabaseClient.rpc(
+                'get_daily_discovery_photo'
+            );
+
+            if (error) {
+                throw error;
+            }
+
+            if (data && data.length > 0 && data[0].photo_url) {
+                discoveryImage.src = data[0].photo_url;
+                console.log('Daily discovery photo loaded from Supabase.');
+            } else {
+                console.log('No daily photo available yet. Showing fallback image.');
+            }
+
+        } catch (error) {
+            console.error('Supabase connection error:', error);
+        }
+    }
+
+    loadDailyDiscovery();
+
+
+    // =====================================================
     // BACKGROUND VIDEO
+    // =====================================================
+
     const cityVideo = document.querySelector('.city-background video');
 
     if (cityVideo) {
@@ -878,29 +936,20 @@
             }
         };
 
-        // Start loading the video.
         cityVideo.load();
 
-        // Try when the first frame is available.
         cityVideo.addEventListener('loadeddata', playBackgroundVideo);
-
-        // Try again when Safari can play it.
         cityVideo.addEventListener('canplay', playBackgroundVideo);
 
-        // Try when the page finishes loading.
         window.addEventListener('load', playBackgroundVideo);
-
-        // Try when Safari restores the page.
         window.addEventListener('pageshow', playBackgroundVideo);
 
-        // Retry if the page becomes visible again.
         document.addEventListener('visibilitychange', () => {
             if (!document.hidden) {
                 playBackgroundVideo();
             }
         });
 
-        // Try immediately if the video is already ready.
         playBackgroundVideo();
     }
 
