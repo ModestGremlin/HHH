@@ -144,7 +144,7 @@
 
 
 <!-- =========================================================
-     BLOCK 2 — APP DESIGN — START
+    BLOCK 2 — APP DESIGN — START
 ========================================================= -->
 
 <style>
@@ -331,24 +331,36 @@
 
     .countdown-panel {
         position: relative;
+        width: 100%;
         margin: 0 0 18px;
         padding: 20px 18px 17px;
         background: linear-gradient(115deg, #171027, #100D1B);
         border: 1px solid #49306A;
         border-radius: 5px;
         overflow: hidden;
-        box-shadow: 0 8px 28px rgba(0, 0, 0, 0.22);
+        transform: none;
+        box-shadow:
+            0 0 10px rgba(139, 53, 255, 0.12),
+            0 8px 28px rgba(0, 0, 0, 0.22);
     }
 
-    .countdown-panel::before {
+    .countdown-panel::before,
+    .countdown-panel::after {
         content: "";
         position: absolute;
         top: 0;
-        left: 0;
         width: 3px;
         height: 100%;
         background: var(--color-primary);
         box-shadow: 0 0 14px var(--color-primary);
+    }
+
+    .countdown-panel::before {
+        left: 0;
+    }
+
+    .countdown-panel::after {
+        right: 0;
     }
 
     .countdown-heading {
