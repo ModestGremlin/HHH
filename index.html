@@ -326,11 +326,11 @@
         line-height: 1.7;
         color: var(--color-text-light);
     }
-
     /* DAILY COUNTDOWN */
 
     .countdown-panel {
         position: relative;
+        box-sizing: border-box;
         width: 100%;
         margin: 0 0 18px;
         padding: 20px 18px 17px;
@@ -441,7 +441,8 @@
         border-color: var(--color-success);
     }
 
-    .countdown-panel.is-new::before {
+    .countdown-panel.is-new::before,
+    .countdown-panel.is-new::after {
         background: var(--color-success);
         box-shadow: 0 0 14px var(--color-success);
     }
