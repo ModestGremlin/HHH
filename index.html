@@ -326,6 +326,113 @@
         margin-left: 24px;
     }
 
+    /* DAILY COUNTDOWN */
+
+    .countdown-panel {
+        position: relative;
+        margin: 0 0 18px;
+        padding: 20px 18px 17px;
+        background: linear-gradient(115deg, #171027, #100D1B);
+        border: 1px solid #49306A;
+        border-radius: 5px;
+        overflow: hidden;
+        box-shadow: 0 8px 28px rgba(0, 0, 0, 0.22);
+    }
+
+    .countdown-panel::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 3px;
+        height: 100%;
+        background: var(--color-primary);
+        box-shadow: 0 0 14px var(--color-primary);
+    }
+
+    .countdown-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 13px;
+    }
+
+    .countdown-label {
+        color: var(--color-accent);
+        font-size: 9px;
+        font-weight: 800;
+        letter-spacing: 2px;
+    }
+
+    .countdown-timezone {
+        color: var(--color-text-light);
+        font-size: 8px;
+        font-weight: 700;
+        letter-spacing: 1px;
+    }
+
+    .countdown-clock {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        font-size: clamp(30px, 8vw, 43px);
+        line-height: 1;
+        font-weight: 700;
+        letter-spacing: 1px;
+        font-variant-numeric: tabular-nums;
+        color: var(--color-text);
+    }
+
+    .countdown-unit {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        align-items: center;
+    }
+
+    .countdown-unit small {
+        font-size: 8px;
+        font-weight: 700;
+        letter-spacing: 1.5px;
+        color: var(--color-text-light);
+    }
+
+    .countdown-separator {
+        color: var(--color-primary);
+        opacity: 0.8;
+        align-self: flex-start;
+        padding-top: 2px;
+    }
+
+    .countdown-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-top: 15px;
+        padding-top: 12px;
+        border-top: 1px solid var(--color-border);
+        color: var(--color-text-light);
+        font-size: 9px;
+        font-weight: 700;
+        letter-spacing: 1px;
+    }
+
+    .countdown-footer strong {
+        color: var(--color-success);
+        font-weight: 800;
+    }
+
+    .countdown-panel.is-new {
+        border-color: var(--color-success);
+    }
+
+    .countdown-panel.is-new::before {
+        background: var(--color-success);
+        box-shadow: 0 0 14px var(--color-success);
+    }
+
     /* DAILY HOUSE CARD */
 
     .daily-house {
@@ -583,6 +690,27 @@
         .navigation-inner {
             gap: 24px;
             padding: 0 16px;
+        }
+
+        .countdown-panel {
+            padding: 17px 14px 15px;
+        }
+
+        .countdown-heading {
+            align-items: flex-start;
+        }
+
+        .countdown-timezone {
+            font-size: 7px;
+            text-align: right;
+        }
+
+        .countdown-clock {
+            gap: 5px;
+        }
+
+        .countdown-footer {
+            font-size: 8px;
         }
     }
 </style>
@@ -1046,5 +1174,4 @@
 
 <!-- =========================================================
      BLOCK 4 — JAVASCRIPT — END
-========================================================= -->
 ========================================================= -->
