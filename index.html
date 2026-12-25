@@ -990,7 +990,6 @@
 <!-- =========================================================
      BLOCK 3 — PAGE STRUCTURE — END
 ========================================================= -->
-
 <!-- =========================================================
      BLOCK 4 — JAVASCRIPT — START
 ========================================================= -->
@@ -1027,6 +1026,129 @@
 
 
     // =====================================================
+    // DAILY COUNTDOWN — HALIFAX TIME
+    // =====================================================
+
+    const HALIFAX_TIMEZONE = 'America/Halifax';
+
+    const halifaxFormatter = new Intl.DateTimeFormat('en-CA', {
+        timeZone: HALIFAX_TIMEZONE,
+        year: 'numeric',
+        month: 'numeric',
+        day: 'numeric',
+        hour: 'numeric',
+        minute: 'numeric',
+        second: 'numeric',
+        hourCycle: 'h23'
+    });
+
+    function getHalifaxTime(date) {
+        const parts = halifaxFormatter.formatToParts(date);
+        const values = {};
+
+        parts.forEach(part => {
+            if (part.type !== 'literal') {
+                values[part.type] = Number(part.value);
+            }
+        });
+
+        return values;
+    }
+
+    function halifaxTimeToUtc(year, month, day, hour) {
+        const desiredUtc = Date.UTC(year, month - 1, day, hour, 0, 0);
+        let guess = desiredUtc;
+
+        // Correct the UTC estimate using Halifax's actual timezone offset.
+        for (let i = 0; i < 3; i++) {
+            const local = getHalifaxTime(new Date(guess));
+
+            const representedUtc = Date.UTC(
+                local.year,
+                local.month - 1,
+                local.day,
+                local.hour,
+                local.minute,
+                local.second
+            );
+
+            guess += desiredUtc - representedUtc;
+        }
+
+        return guess;
+    }
+
+    function updateDailyCountdown() {
+        const panel = document.getElementById('countdown-panel');
+
+        if (!panel) return;
+
+        const now = new Date();
+        const local = getHalifaxTime(now);
+
+        let targetDay = new Date(Date.UTC(
+            local.year,
+            local.month - 1,
+            local.day
+        ));
+
+        // After 8 PM Halifax time, count down to tomorrow.
+        if (local.hour >= 20) {
+            targetDay.setUTCDate(targetDay.getUTCDate() + 1);
+        }
+
+        const targetTime = halifaxTimeToUtc(
+            targetDay.getUTCFullYear(),
+            targetDay.getUTCMonth() + 1,
+            targetDay.getUTCDate(),
+            20
+        );
+
+        let remaining = Math.max(0, targetTime - now.getTime());
+
+        const hours = Math.floor(remaining / 3600000);
+        remaining %= 3600000;
+
+        const minutes = Math.floor(remaining / 60000);
+        remaining %= 60000;
+
+        const seconds = Math.floor(remaining / 1000);
+
+        document.getElementById('countdown-hours').textContent =
+            String(hours).padStart(2, '0');
+
+        document.getElementById('countdown-minutes').textContent =
+            String(minutes).padStart(2, '0');
+
+        document.getElementById('countdown-seconds').textContent =
+            String(seconds).padStart(2, '0');
+
+        const isNewDiscovery =
+            local.hour === 20 && local.minute === 0;
+
+        const title = document.getElementById('countdown-title');
+        const message = document.getElementById('countdown-message');
+        const status = document.getElementById('countdown-status');
+
+        if (isNewDiscovery) {
+            panel.classList.add('is-new');
+            title.textContent = 'NEW DAILY DISCOVERY';
+            message.textContent = 'THE DAILY RESET IS HERE';
+            status.textContent = 'NEW HUNT';
+        } else {
+            panel.classList.remove('is-new');
+            title.textContent = 'NEXT DAILY DISCOVERY';
+            message.textContent = 'UNTIL 8:00 PM';
+            status.textContent = 'DAILY RESET';
+        }
+    }
+
+    // Start immediately and update every second.
+    updateDailyCountdown();
+    setInterval(updateDailyCountdown, 1000);
+
+
+    // =====================================================
     // SUPABASE CONNECTION
     // =====================================================
 
@@ -1042,31 +1164,6 @@
     const discoveryImage = document.getElementById(
         'daily-discovery-image'
     );
-
-    // Create a visible photo status indicator.
-    const dailyTopline = document.querySelector('.daily-topline');
-
-    const photoStatus = document.createElement('span');
-
-    photoStatus.id = 'photo-status';
-    photoStatus.textContent = 'LOADING DAILY DISCOVERY';
-    photoStatus.setAttribute('role', 'status');
-    photoStatus.setAttribute('aria-live', 'polite');
-
-    photoStatus.style.color = '#AAA2BD';
-    photoStatus.style.fontSize = '9px';
-    photoStatus.style.fontWeight = '700';
-    photoStatus.style.letterSpacing = '1px';
-    photoStatus.style.textAlign = 'right';
-
-    if (dailyTopline) {
-        dailyTopline.appendChild(photoStatus);
-    }
-
-    function updatePhotoStatus(message, color = '#AAA2BD') {
-        photoStatus.textContent = message;
-        photoStatus.style.color = color;
-    }
 
     let lastLoadedPhoto = null;
     let photoCheckInProgress = false;
@@ -1095,53 +1192,25 @@
                 // Only load the image if it has changed.
                 if (newPhoto !== lastLoadedPhoto) {
 
-                    updatePhotoStatus('LOADING PHOTO');
-
                     discoveryImage.onload = () => {
                         lastLoadedPhoto = newPhoto;
-
-                        updatePhotoStatus(
-                            'TODAY’S PHOTO READY',
-                            '#53E6A5'
-                        );
-
                         console.log('Daily discovery photo loaded.');
                     };
 
                     discoveryImage.onerror = () => {
-                        updatePhotoStatus(
-                            'PHOTO UNAVAILABLE · RETRYING',
-                            '#FF5470'
-                        );
-
                         console.error('Daily discovery image failed to load.');
                     };
 
                     discoveryImage.src = newPhoto;
-
-                } else if (discoveryImage.complete && discoveryImage.naturalWidth > 0) {
-
-                    updatePhotoStatus(
-                        'TODAY’S PHOTO READY',
-                        '#53E6A5'
-                    );
                 }
 
             } else {
-                updatePhotoStatus('WAITING FOR DAILY DISCOVERY');
-
                 console.log(
                     'Waiting for the next daily discovery at 8 PM Halifax time.'
                 );
             }
 
         } catch (error) {
-
-            updatePhotoStatus(
-                'CONNECTION ISSUE · RETRYING',
-                '#FF5470'
-            );
-
             console.error('Daily discovery error:', error);
 
         } finally {
@@ -1160,6 +1229,7 @@
 
         if (!document.hidden) {
             loadDailyDiscovery();
+            updateDailyCountdown();
         }
 
     });
