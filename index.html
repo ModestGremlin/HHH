@@ -818,7 +818,6 @@
      BLOCK 3 — PAGE STRUCTURE — END
 ========================================================= -->
 
-
 <!-- =========================================================
      BLOCK 4 — JAVASCRIPT — START
 ========================================================= -->
@@ -871,6 +870,31 @@
         'daily-discovery-image'
     );
 
+    // Create a visible photo status indicator.
+    const dailyTopline = document.querySelector('.daily-topline');
+
+    const photoStatus = document.createElement('span');
+
+    photoStatus.id = 'photo-status';
+    photoStatus.textContent = 'LOADING DAILY DISCOVERY';
+    photoStatus.setAttribute('role', 'status');
+    photoStatus.setAttribute('aria-live', 'polite');
+
+    photoStatus.style.color = '#AAA2BD';
+    photoStatus.style.fontSize = '9px';
+    photoStatus.style.fontWeight = '700';
+    photoStatus.style.letterSpacing = '1px';
+    photoStatus.style.textAlign = 'right';
+
+    if (dailyTopline) {
+        dailyTopline.appendChild(photoStatus);
+    }
+
+    function updatePhotoStatus(message, color = '#AAA2BD') {
+        photoStatus.textContent = message;
+        photoStatus.style.color = color;
+    }
+
     let lastLoadedPhoto = null;
     let photoCheckInProgress = false;
 
@@ -895,20 +919,56 @@
 
                 const newPhoto = data[0].photo_url;
 
+                // Only load the image if it has changed.
                 if (newPhoto !== lastLoadedPhoto) {
+
+                    updatePhotoStatus('LOADING PHOTO');
+
+                    discoveryImage.onload = () => {
+                        lastLoadedPhoto = newPhoto;
+
+                        updatePhotoStatus(
+                            'TODAY’S PHOTO READY',
+                            '#53E6A5'
+                        );
+
+                        console.log('Daily discovery photo loaded.');
+                    };
+
+                    discoveryImage.onerror = () => {
+                        updatePhotoStatus(
+                            'PHOTO UNAVAILABLE · RETRYING',
+                            '#FF5470'
+                        );
+
+                        console.error('Daily discovery image failed to load.');
+                    };
 
                     discoveryImage.src = newPhoto;
 
-                    lastLoadedPhoto = newPhoto;
+                } else if (discoveryImage.complete && discoveryImage.naturalWidth > 0) {
 
-                    console.log('New daily discovery photo loaded.');
+                    updatePhotoStatus(
+                        'TODAY’S PHOTO READY',
+                        '#53E6A5'
+                    );
                 }
 
             } else {
-                console.log('Waiting for the next daily discovery at 8 PM Halifax time.');
+                updatePhotoStatus('WAITING FOR DAILY DISCOVERY');
+
+                console.log(
+                    'Waiting for the next daily discovery at 8 PM Halifax time.'
+                );
             }
 
         } catch (error) {
+
+            updatePhotoStatus(
+                'CONNECTION ISSUE · RETRYING',
+                '#FF5470'
+            );
+
             console.error('Daily discovery error:', error);
 
         } finally {
@@ -986,4 +1046,5 @@
 
 <!-- =========================================================
      BLOCK 4 — JAVASCRIPT — END
+========================================================= -->
 ========================================================= -->
