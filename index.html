@@ -326,6 +326,7 @@
         line-height: 1.7;
         color: var(--color-text-light);
     }
+
     /* DAILY COUNTDOWN */
 
     .countdown-panel {
@@ -632,6 +633,91 @@
         color: var(--color-text-light);
     }
 
+    /* LANDMARK ANSWER PANEL */
+
+    .answer-panel {
+        margin-top: 22px;
+        padding: 22px 20px;
+        background: linear-gradient(115deg, #171027, #100D1B);
+        border: 1px solid #49306A;
+        border-radius: 5px;
+        box-shadow: 0 8px 28px rgba(0, 0, 0, 0.2);
+    }
+
+    .answer-heading {
+        margin-bottom: 7px;
+        color: var(--color-accent);
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 2px;
+    }
+
+    .answer-description {
+        margin-bottom: 16px;
+        color: var(--color-text-light);
+        font-size: 12px;
+        line-height: 1.6;
+    }
+
+    .answer-controls {
+        display: flex;
+        gap: 9px;
+    }
+
+    .answer-input {
+        flex: 1;
+        min-width: 0;
+        padding: 12px 13px;
+        background: #0B0912;
+        color: var(--color-text);
+        border: 1px solid var(--color-border);
+        border-radius: 5px;
+        outline: none;
+        font-family: 'Inter', sans-serif;
+        font-size: 13px;
+    }
+
+    .answer-input::placeholder {
+        color: #766D88;
+    }
+
+    .answer-input:focus {
+        border-color: var(--color-primary);
+        box-shadow: 0 0 0 2px rgba(139, 53, 255, 0.14);
+    }
+
+    .answer-submit {
+        flex-shrink: 0;
+        padding: 12px 17px;
+        background: var(--color-primary);
+        color: white;
+        border-radius: 5px;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 0.5px;
+        box-shadow: 0 0 14px rgba(139, 53, 255, 0.2);
+    }
+
+    .answer-submit:hover {
+        background: var(--color-primary-dark);
+        box-shadow: 0 0 18px rgba(139, 53, 255, 0.4);
+    }
+
+    .answer-feedback {
+        min-height: 20px;
+        margin-top: 12px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .answer-feedback.success {
+        color: var(--color-success);
+    }
+
+    .answer-feedback.error {
+        color: var(--color-error);
+    }
+
     /* BOTTOM NOTE */
 
     .home-bottom-note {
@@ -727,6 +813,18 @@
 
         .countdown-footer {
             font-size: 8px;
+        }
+
+        .answer-panel {
+            padding: 19px 15px;
+        }
+
+        .answer-controls {
+            flex-direction: column;
+        }
+
+        .answer-submit {
+            width: 100%;
         }
     }
 </style>
@@ -914,6 +1012,48 @@
 
                 </div>
 
+                <!-- LANDMARK ANSWER -->
+
+                <div class="answer-panel">
+
+                    <div class="answer-heading">
+                        GUESS THE LANDMARK
+                    </div>
+
+                    <p class="answer-description">
+                        Think you know where this is? Enter your answer below.
+                    </p>
+
+                    <div class="answer-controls">
+
+                        <input
+                            type="text"
+                            id="landmark-answer"
+                            class="answer-input"
+                            placeholder="Type the landmark name..."
+                            autocomplete="off"
+                            aria-label="Your landmark guess"
+                        >
+
+                        <button
+                            type="button"
+                            id="check-answer-button"
+                            class="answer-submit"
+                        >
+                            SUBMIT GUESS
+                        </button>
+
+                    </div>
+
+                    <p
+                        id="answer-feedback"
+                        class="answer-feedback"
+                        role="status"
+                        aria-live="polite"
+                    ></p>
+
+                </div>
+
                 <!-- SAFETY NOTE -->
 
                 <div class="home-bottom-note">
@@ -991,6 +1131,7 @@
      BLOCK 3 — PAGE STRUCTURE — END
 ========================================================= -->
      
+
 <!-- =========================================================
      BLOCK 4 — JAVASCRIPT — START
 ========================================================= -->
@@ -1060,7 +1201,6 @@
         const desiredUtc = Date.UTC(year, month - 1, day, hour, 0, 0);
         let guess = desiredUtc;
 
-        // Correct the UTC estimate using Halifax's actual timezone offset.
         for (let i = 0; i < 3; i++) {
             const local = getHalifaxTime(new Date(guess));
 
@@ -1093,7 +1233,6 @@
             local.day
         ));
 
-        // After 8 PM Halifax time, count down to tomorrow.
         if (local.hour >= 20) {
             targetDay.setUTCDate(targetDay.getUTCDate() + 1);
         }
@@ -1144,9 +1283,153 @@
         }
     }
 
-    // Start immediately and update every second.
     updateDailyCountdown();
     setInterval(updateDailyCountdown, 1000);
+
+
+    // =====================================================
+    // LANDMARK ANSWER CHECKER
+    // =====================================================
+
+    const answerInput = document.getElementById('landmark-answer');
+    const answerButton = document.getElementById('check-answer-button');
+    const answerFeedback = document.getElementById('answer-feedback');
+
+    let currentCorrectAnswer = '';
+    let hasFoundToday = false;
+
+    function normalizeAnswer(answer) {
+        return answer
+            .toLowerCase()
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .replace(/[^a-z0-9]/g, '');
+    }
+
+    // Calculate how many single-character edits separate two answers.
+    function getEditDistance(first, second) {
+        const matrix = [];
+
+        for (let i = 0; i <= first.length; i++) {
+            matrix[i] = [i];
+        }
+
+        for (let j = 0; j <= second.length; j++) {
+            matrix[0][j] = j;
+        }
+
+        for (let i = 1; i <= first.length; i++) {
+            for (let j = 1; j <= second.length; j++) {
+
+                const cost = first[i - 1] === second[j - 1] ? 0 : 1;
+
+                matrix[i][j] = Math.min(
+                    matrix[i - 1][j] + 1,
+                    matrix[i][j - 1] + 1,
+                    matrix[i - 1][j - 1] + cost
+                );
+            }
+        }
+
+        return matrix[first.length][second.length];
+    }
+
+    function isCorrectGuess(guess, correctAnswer) {
+        const normalizedGuess = normalizeAnswer(guess);
+        const normalizedAnswer = normalizeAnswer(correctAnswer);
+
+        if (!normalizedGuess || !normalizedAnswer) {
+            return false;
+        }
+
+        if (normalizedGuess === normalizedAnswer) {
+            return true;
+        }
+
+        const answerLength = normalizedAnswer.length;
+
+        let allowedMistakes = 0;
+
+        if (answerLength >= 5 && answerLength <= 7) {
+            allowedMistakes = 1;
+        } else if (answerLength >= 8 && answerLength <= 12) {
+            allowedMistakes = 2;
+        } else if (answerLength > 12) {
+            allowedMistakes = 3;
+        }
+
+        return getEditDistance(
+            normalizedGuess,
+            normalizedAnswer
+        ) <= allowedMistakes;
+    }
+
+    function checkLandmarkAnswer() {
+
+        if (!answerInput || !answerFeedback) {
+            return;
+        }
+
+        const guess = answerInput.value.trim();
+
+        if (!guess) {
+            answerFeedback.textContent = 'Type a guess first.';
+            answerFeedback.className = 'answer-feedback error';
+            return;
+        }
+
+        if (!currentCorrectAnswer) {
+            answerFeedback.textContent =
+                "Today's discovery is still loading. Try again in a moment.";
+
+            answerFeedback.className = 'answer-feedback error';
+            return;
+        }
+
+        if (hasFoundToday) {
+            answerFeedback.textContent =
+                "You've already found today's landmark!";
+
+            answerFeedback.className = 'answer-feedback success';
+            return;
+        }
+
+        if (isCorrectGuess(guess, currentCorrectAnswer)) {
+
+            hasFoundToday = true;
+
+            answerFeedback.textContent =
+                "That's it! You found today's landmark.";
+
+            answerFeedback.className = 'answer-feedback success';
+
+            answerInput.disabled = true;
+
+            if (answerButton) {
+                answerButton.disabled = true;
+                answerButton.textContent = 'FOUND!';
+            }
+
+        } else {
+
+            answerFeedback.textContent =
+                'Not quite — check the spelling and try again.';
+
+            answerFeedback.className = 'answer-feedback error';
+        }
+    }
+
+    if (answerButton) {
+        answerButton.addEventListener('click', checkLandmarkAnswer);
+    }
+
+    if (answerInput) {
+        answerInput.addEventListener('keydown', event => {
+            if (event.key === 'Enter') {
+                checkLandmarkAnswer();
+            }
+        });
+    }
 
 
     // =====================================================
@@ -1179,7 +1462,7 @@
 
         try {
             const { data, error } = await supabaseClient.rpc(
-                'get_daily_discovery_photo'
+                'get_daily_discovery_answer'
             );
 
             if (error) {
@@ -1189,6 +1472,29 @@
             if (data && data.length > 0 && data[0].photo_url) {
 
                 const newPhoto = data[0].photo_url;
+                const newAnswer = data[0].location_name || '';
+
+                // Update the correct answer whenever the daily landmark changes.
+                if (newAnswer !== currentCorrectAnswer) {
+
+                    currentCorrectAnswer = newAnswer;
+                    hasFoundToday = false;
+
+                    if (answerInput) {
+                        answerInput.value = '';
+                        answerInput.disabled = false;
+                    }
+
+                    if (answerFeedback) {
+                        answerFeedback.textContent = '';
+                        answerFeedback.className = 'answer-feedback';
+                    }
+
+                    if (answerButton) {
+                        answerButton.disabled = false;
+                        answerButton.textContent = 'SUBMIT GUESS';
+                    }
+                }
 
                 // Only load the image if it has changed.
                 if (newPhoto !== lastLoadedPhoto) {
