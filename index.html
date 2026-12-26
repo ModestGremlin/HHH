@@ -633,90 +633,194 @@
         color: var(--color-text-light);
     }
 
-    /* LANDMARK ANSWER PANEL */
+    /* ARCADE LANDMARK SEARCH */
 
     .answer-panel {
+        position: relative;
         margin-top: 22px;
-        padding: 22px 20px;
-        background: linear-gradient(115deg, #171027, #100D1B);
-        border: 1px solid #49306A;
-        border-radius: 5px;
-        box-shadow: 0 8px 28px rgba(0, 0, 0, 0.2);
+        padding: 23px 20px 17px;
+        background:
+            radial-gradient(ellipse at 50% 0%, rgba(139,53,255,0.16), transparent 65%),
+            linear-gradient(145deg, #171027, #0C0916);
+        border: 1px solid #59328B;
+        border-radius: 16px;
+        box-shadow:
+            0 0 18px rgba(139,53,255,0.13),
+            inset 0 1px 0 rgba(255,255,255,0.04),
+            0 10px 30px rgba(0,0,0,0.3);
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
     .answer-heading {
         margin-bottom: 7px;
-        color: var(--color-accent);
-        font-size: 10px;
-        font-weight: 800;
-        letter-spacing: 2px;
+        color: #E5B94F;
+        font-size: 11px;
+        font-weight: 900;
+        letter-spacing: 2.5px;
+        text-shadow: 0 0 12px rgba(229,185,79,0.25);
     }
 
     .answer-description {
-        margin-bottom: 16px;
-        color: var(--color-text-light);
+        margin-bottom: 17px;
+        color: #B7A9CC;
         font-size: 12px;
         line-height: 1.6;
     }
 
     .answer-controls {
         display: flex;
-        gap: 9px;
+        align-items: center;
+        gap: 8px;
+        padding: 7px;
+        background: #080610;
+        border: 1px solid #65409A;
+        border-radius: 999px;
+        box-shadow:
+            0 0 0 2px rgba(139,53,255,0.08),
+            0 0 18px rgba(139,53,255,0.16),
+            inset 0 2px 8px rgba(0,0,0,0.6);
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .answer-controls:focus-within {
+        border-color: #B66BFF;
+        box-shadow:
+            0 0 0 3px rgba(139,53,255,0.17),
+            0 0 25px rgba(139,53,255,0.35),
+            inset 0 2px 8px rgba(0,0,0,0.6);
     }
 
     .answer-input {
         flex: 1;
         min-width: 0;
-        padding: 12px 13px;
-        background: #0B0912;
-        color: var(--color-text);
-        border: 1px solid var(--color-border);
-        border-radius: 5px;
+        padding: 12px 13px 12px 42px;
+        background-color: transparent;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 24 24' fill='none' stroke='%23A855FF' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-4-4'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: 12px center;
+        background-size: 19px;
+        color: #FFD95A;
+        caret-color: #FFD95A;
+        border: none;
         outline: none;
         font-family: 'Inter', sans-serif;
-        font-size: 13px;
+        font-size: 15px;
+        font-weight: 700;
+        letter-spacing: 0.3px;
+        text-shadow: 0 0 10px rgba(255,217,90,0.18);
     }
 
     .answer-input::placeholder {
-        color: #766D88;
+        color: #82758F;
+        font-size: 12px;
+        font-weight: 500;
+        text-shadow: none;
     }
 
     .answer-input:focus {
-        border-color: var(--color-primary);
-        box-shadow: 0 0 0 2px rgba(139, 53, 255, 0.14);
+        outline: none;
+    }
+
+    .answer-input:disabled {
+        opacity: 0.65;
+        cursor: not-allowed;
     }
 
     .answer-submit {
         flex-shrink: 0;
-        padding: 12px 17px;
-        background: var(--color-primary);
+        min-height: 44px;
+        padding: 0 21px;
+        background: linear-gradient(135deg, #A855FF, #7626D9);
         color: white;
-        border-radius: 5px;
-        font-size: 11px;
-        font-weight: 800;
-        letter-spacing: 0.5px;
-        box-shadow: 0 0 14px rgba(139, 53, 255, 0.2);
+        border: 1px solid #C58AFF;
+        border-radius: 999px;
+        font-size: 10px;
+        font-weight: 900;
+        letter-spacing: 1px;
+        box-shadow:
+            0 0 12px rgba(139,53,255,0.4),
+            inset 0 1px 0 rgba(255,255,255,0.2);
+        transition: transform 0.15s ease, box-shadow 0.15s ease;
     }
 
     .answer-submit:hover {
-        background: var(--color-primary-dark);
-        box-shadow: 0 0 18px rgba(139, 53, 255, 0.4);
+        transform: translateY(-1px) scale(1.03);
+        box-shadow:
+            0 0 18px rgba(168,85,255,0.65),
+            0 0 32px rgba(139,53,255,0.25);
+    }
+
+    .answer-submit:active {
+        transform: scale(0.97);
+    }
+
+    .answer-submit:disabled {
+        opacity: 0.7;
+        cursor: default;
+        transform: none;
     }
 
     .answer-feedback {
         min-height: 20px;
-        margin-top: 12px;
+        margin-top: 13px;
         font-size: 12px;
-        font-weight: 600;
+        font-weight: 800;
+        letter-spacing: 0.2px;
     }
 
     .answer-feedback.success {
-        color: var(--color-success);
+        color: #65F5B4;
+        text-shadow: 0 0 12px rgba(83,230,165,0.5);
     }
 
     .answer-feedback.error {
-        color: var(--color-error);
+        color: #FF6685;
+        text-shadow: 0 0 12px rgba(255,84,112,0.4);
     }
+
+    /* CORRECT / WRONG FEEDBACK GLOW */
+
+    @keyframes correctGlow {
+        0% {
+            box-shadow: 0 0 0 rgba(83,230,165,0);
+            border-color: #59328B;
+        }
+        45% {
+            box-shadow:
+                0 0 25px rgba(83,230,165,0.55),
+                0 0 55px rgba(83,230,165,0.2);
+            border-color: #53E6A5;
+        }
+        100% {
+            box-shadow:
+                0 0 18px rgba(83,230,165,0.18),
+                0 10px 30px rgba(0,0,0,0.3);
+            border-color: #53E6A5;
+        }
+    }
+
+    @keyframes wrongGlow {
+        0%, 100% {
+            transform: translateX(0);
+        }
+        20%, 60% {
+            transform: translateX(-4px);
+        }
+        40%, 80% {
+            transform: translateX(4px);
+        }
+    }
+
+    .answer-panel.answer-correct {
+    animation: correctGlow 0.75s ease-out;
+    border-color: #53E6A5;
+}
+
+.answer-panel.answer-wrong {
+    animation: wrongGlow 0.32s ease-in-out;
+    border-color: #FF5470;
+    box-shadow: 0 0 18px rgba(255,84,112,0.25);
+}
 
     /* BOTTOM NOTE */
 
@@ -816,21 +920,41 @@
         }
 
         .answer-panel {
-            padding: 19px 15px;
+            padding: 20px 14px 15px;
+            border-radius: 14px;
         }
 
         .answer-controls {
-            flex-direction: column;
+            gap: 5px;
+            padding: 5px;
+        }
+
+        .answer-input {
+            padding: 12px 5px 12px 35px;
+            background-position: 9px center;
+            font-size: 14px;
+        }
+
+        .answer-input::placeholder {
+            font-size: 11px;
         }
 
         .answer-submit {
-            width: 100%;
+            min-height: 42px;
+            padding: 0 14px;
+            font-size: 9px;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .answer-panel:has(.answer-feedback.success),
+        .answer-panel:has(.answer-feedback.error) {
+            animation: none;
         }
     }
 </style>
 
 <!-- BLOCK 2 — APP DESIGN — END -->
-
 <!-- =========================================================
      BLOCK 3 — PAGE STRUCTURE — START
 ========================================================= -->
@@ -1294,9 +1418,24 @@
     const answerInput = document.getElementById('landmark-answer');
     const answerButton = document.getElementById('check-answer-button');
     const answerFeedback = document.getElementById('answer-feedback');
+    const answerPanel = document.querySelector('.answer-panel');
 
     let currentCorrectAnswer = '';
     let hasFoundToday = false;
+
+    function playAnswerAnimation(type) {
+        if (!answerPanel) return;
+
+        // Remove previous animation so it can replay.
+        answerPanel.classList.remove('answer-correct', 'answer-wrong');
+
+        // Force the browser to restart the animation.
+        void answerPanel.offsetWidth;
+
+        answerPanel.classList.add(
+            type === 'success' ? 'answer-correct' : 'answer-wrong'
+        );
+    }
 
     function normalizeAnswer(answer) {
         return answer
@@ -1375,6 +1514,7 @@
         if (!guess) {
             answerFeedback.textContent = 'Type a guess first.';
             answerFeedback.className = 'answer-feedback error';
+            playAnswerAnimation('error');
             return;
         }
 
@@ -1383,6 +1523,7 @@
                 "Today's discovery is still loading. Try again in a moment.";
 
             answerFeedback.className = 'answer-feedback error';
+            playAnswerAnimation('error');
             return;
         }
 
@@ -1403,6 +1544,8 @@
 
             answerFeedback.className = 'answer-feedback success';
 
+            playAnswerAnimation('success');
+
             answerInput.disabled = true;
 
             if (answerButton) {
@@ -1416,6 +1559,8 @@
                 'Not quite — check the spelling and try again.';
 
             answerFeedback.className = 'answer-feedback error';
+
+            playAnswerAnimation('error');
         }
     }
 
@@ -1488,6 +1633,13 @@
                     if (answerFeedback) {
                         answerFeedback.textContent = '';
                         answerFeedback.className = 'answer-feedback';
+                    }
+
+                    if (answerPanel) {
+                        answerPanel.classList.remove(
+                            'answer-correct',
+                            'answer-wrong'
+                        );
                     }
 
                     if (answerButton) {
@@ -1594,6 +1746,6 @@
 
 </script>
 
-<!-- =========================================================
+<!-- =====================================================
      BLOCK 4 — JAVASCRIPT — END
 ========================================================= -->
