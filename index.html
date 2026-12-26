@@ -3243,3 +3243,374 @@
 <!-- =========================================================
      BLOCK 5 — PLAYER PHOTO SUBMISSION — END
 ========================================================= -->
+     <!-- =====================================================
+     BLOCK 6 — ADMIN PHOTO REVIEW — START
+===================================================== -->
+
+<script>
+    const adminReviewNav = document.getElementById('admin-review-nav');
+    const adminReviewFeedback = document.getElementById('admin-review-feedback');
+    const adminSubmissionsList = document.getElementById('admin-submissions-list');
+    const refreshAdminSubmissionsButton = document.getElementById('refresh-admin-submissions');
+
+    let currentAdminSession = null;
+    let adminReviewIsAuthorized = false;
+    let adminReviewLoading = false;
+
+    function setAdminReviewFeedback(message, isError = false) {
+        if (!adminReviewFeedback) return;
+
+        adminReviewFeedback.textContent = message;
+        adminReviewFeedback.style.color = isError ? '#FF6685' : '#E5B94F';
+        adminReviewFeedback.style.marginBottom = '16px';
+    }
+
+    function clearAdminReviewAccess() {
+        adminReviewIsAuthorized = false;
+        currentAdminSession = null;
+        adminReviewNav?.classList.add('hidden');
+
+        const adminSection = document.getElementById('admin-review');
+
+        if (adminSection && !adminSection.classList.contains('hidden')) {
+            adminSection.classList.add('hidden');
+            document.getElementById('home')?.classList.remove('hidden');
+
+            document.querySelectorAll('.nav-item').forEach(button => {
+                button.classList.toggle('active', button.dataset.tab === 'home');
+            });
+        }
+
+        if (adminSubmissionsList) {
+            adminSubmissionsList.replaceChildren();
+        }
+
+        setAdminReviewFeedback('Administrator access is not active.');
+    }
+
+    async function checkAdminReviewAccess(session) {
+        currentAdminSession = session || null;
+
+        if (!session?.user) {
+            clearAdminReviewAccess();
+            return;
+        }
+
+        try {
+            const { data, error } = await supabaseClient.rpc('is_hhh_admin');
+
+            if (error) throw error;
+
+            adminReviewIsAuthorized = data === true;
+
+            adminReviewNav?.classList.toggle(
+                'hidden',
+                !adminReviewIsAuthorized
+            );
+
+            if (adminReviewIsAuthorized) {
+                setAdminReviewFeedback('Administrator access confirmed.');
+                await loadAdminPhotoSubmissions();
+            } else {
+                if (adminSubmissionsList) {
+                    adminSubmissionsList.replaceChildren();
+                }
+
+                setAdminReviewFeedback(
+                    'This account does not have administrator access.',
+                    true
+                );
+            }
+
+        } catch (error) {
+            console.error('Admin access check failed:', error);
+
+            adminReviewIsAuthorized = false;
+            adminReviewNav?.classList.add('hidden');
+
+            setAdminReviewFeedback(
+                'Could not verify administrator access. Please refresh.',
+                true
+            );
+        }
+    }
+
+    function createAdminSubmissionCard(submission, username, imageUrl) {
+        const card = document.createElement('article');
+
+        card.style.cssText = `
+            margin: 18px 0;
+            padding: 16px;
+            background: #100D1B;
+            border: 1px solid #49306A;
+            border-radius: 10px;
+        `;
+
+        const heading = document.createElement('h3');
+        heading.textContent = username;
+        heading.style.cssText = `
+            margin-bottom: 5px;
+            color: #F4F0FF;
+            font-size: 18px;
+        `;
+
+        const details = document.createElement('p');
+        details.textContent =
+            'Hunt date: ' + submission.hunt_date +
+            ' · Submitted: ' +
+            new Date(submission.created_at).toLocaleString();
+
+        details.style.cssText = `
+            font-size: 12px;
+            margin-bottom: 12px;
+        `;
+
+        const image = document.createElement('img');
+        image.src = imageUrl;
+        image.alt = 'Player landmark submission';
+        image.loading = 'lazy';
+
+        image.style.cssText = `
+            display: block;
+            width: 100%;
+            max-height: 480px;
+            object-fit: contain;
+            background: #080810;
+            border-radius: 8px;
+            margin-bottom: 14px;
+        `;
+
+        const actions = document.createElement('div');
+
+        actions.style.cssText = `
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        `;
+
+        const approve = document.createElement('button');
+        approve.type = 'button';
+        approve.textContent = 'APPROVE';
+        approve.className = 'primary-button';
+
+        approve.style.cssText = `
+            flex: 1;
+            min-width: 120px;
+            background: linear-gradient(135deg, #F0C75E, #C58D25);
+            color: #171027;
+        `;
+
+        const reject = document.createElement('button');
+        reject.type = 'button';
+        reject.textContent = 'REJECT';
+        reject.className = 'secondary-button';
+
+        reject.style.cssText = `
+            flex: 1;
+            min-width: 120px;
+        `;
+
+        approve.addEventListener('click', () => {
+            reviewAdminSubmission(
+                submission.id,
+                'approved',
+                approve,
+                reject
+            );
+        });
+
+        reject.addEventListener('click', () => {
+            reviewAdminSubmission(
+                submission.id,
+                'rejected',
+                approve,
+                reject
+            );
+        });
+
+        actions.append(approve, reject);
+        card.append(heading, details, image, actions);
+
+        return card;
+    }
+
+    async function loadAdminPhotoSubmissions() {
+        if (
+            !adminReviewIsAuthorized ||
+            !currentAdminSession ||
+            adminReviewLoading
+        ) {
+            return;
+        }
+
+        adminReviewLoading = true;
+
+        setAdminReviewFeedback('Loading pending submissions...');
+
+        if (adminSubmissionsList) {
+            adminSubmissionsList.replaceChildren();
+        }
+
+        try {
+            const { data: submissions, error } = await supabaseClient
+                .from('photo_submissions')
+                .select(
+                    'id, user_id, hunt_date, storage_path, status, created_at'
+                )
+                .eq('status', 'pending')
+                .order('created_at', { ascending: true });
+
+            if (error) throw error;
+
+            if (!submissions || submissions.length === 0) {
+                setAdminReviewFeedback(
+                    'There are no pending photo submissions.'
+                );
+                return;
+            }
+
+            const userIds = [
+                ...new Set(submissions.map(item => item.user_id))
+            ];
+
+            const { data: profiles, error: profileError } =
+                await supabaseClient
+                    .from('profiles')
+                    .select('id, username')
+                    .in('id', userIds);
+
+            if (profileError) throw profileError;
+
+            const usernameById = new Map(
+                (profiles || []).map(profile => [
+                    profile.id,
+                    profile.username
+                ])
+            );
+
+            for (const submission of submissions) {
+                const { data: signedImage, error: imageError } =
+                    await supabaseClient
+                        .storage
+                        .from('hhh-player-submissions')
+                        .createSignedUrl(
+                            submission.storage_path,
+                            3600
+                        );
+
+                if (imageError) {
+                    console.error(
+                        'Could not create photo preview URL:',
+                        imageError
+                    );
+                    continue;
+                }
+
+                const card = createAdminSubmissionCard(
+                    submission,
+                    usernameById.get(submission.user_id) || 'Player',
+                    signedImage.signedUrl
+                );
+
+                adminSubmissionsList?.append(card);
+            }
+
+            setAdminReviewFeedback(
+                submissions.length +
+                (
+                    submissions.length === 1
+                        ? ' pending submission.'
+                        : ' pending submissions.'
+                )
+            );
+
+        } catch (error) {
+            console.error(
+                'Admin submissions could not be loaded:',
+                error
+            );
+
+            setAdminReviewFeedback(
+                'Could not load submissions. Check the browser console for details.',
+                true
+            );
+
+        } finally {
+            adminReviewLoading = false;
+        }
+    }
+
+    async function reviewAdminSubmission(
+        submissionId,
+        decision,
+        approveButton,
+        rejectButton
+    ) {
+        if (!adminReviewIsAuthorized) {
+            setAdminReviewFeedback(
+                'Administrator access is required.',
+                true
+            );
+            return;
+        }
+
+        approveButton.disabled = true;
+        rejectButton.disabled = true;
+
+        try {
+            const { data, error } = await supabaseClient.rpc(
+                'review_photo_submission',
+                {
+                    p_submission_id: submissionId,
+                    p_decision: decision
+                }
+            );
+
+            if (error) throw error;
+
+            setAdminReviewFeedback(
+                data === 'approved'
+                    ? 'Photo approved.'
+                    : 'Photo rejected.'
+            );
+
+            await loadAdminPhotoSubmissions();
+
+        } catch (error) {
+            console.error('Photo review failed:', error);
+
+            setAdminReviewFeedback(
+                error.message || 'Could not update this submission.',
+                true
+            );
+
+            approveButton.disabled = false;
+            rejectButton.disabled = false;
+        }
+    }
+
+    refreshAdminSubmissionsButton?.addEventListener(
+        'click',
+        loadAdminPhotoSubmissions
+    );
+
+    supabaseClient.auth.onAuthStateChange((event, session) => {
+        if (
+            event === 'INITIAL_SESSION' ||
+            event === 'SIGNED_IN' ||
+            event === 'SIGNED_OUT' ||
+            event === 'TOKEN_REFRESHED' ||
+            event === 'USER_UPDATED'
+        ) {
+            setTimeout(() => {
+                checkAdminReviewAccess(session);
+            }, 0);
+        }
+    });
+
+    console.log('HHH admin photo review system initialized.');
+</script>
+
+<!-- =====================================================
+     BLOCK 6 — ADMIN PHOTO REVIEW — END
+===================================================== -->
