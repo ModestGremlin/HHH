@@ -1265,7 +1265,7 @@
 
                 </div>
 
-                <!-- LANDMARK ANSWER -->
+                             <!-- LANDMARK ANSWER -->
 
                 <div class="answer-panel">
 
@@ -1276,6 +1276,32 @@
                     <p class="answer-description">
                         Think you know where this is? Enter your answer below.
                     </p>
+
+                    <!-- PLAYER STREAK -->
+
+                    <div id="streak-display" class="streak-display hidden">
+
+                        <svg
+                            class="streak-flame"
+                            viewBox="0 0 40 48"
+                            xmlns="http://www.w3.org/2000/svg"
+                            aria-hidden="true"
+                        >
+                            <path
+                                d="M22 1 C24 12 12 15 14 25 C9 21 8 16 9 12 C1 21 2 31 7 39 C12 47 27 50 34 40 C42 29 34 15 27 8 C28 17 23 19 22 1Z"
+                                fill="currentColor"
+                            />
+                            <path
+                                d="M21 26 C24 32 17 35 19 41 C13 38 14 32 17 29 C15 35 24 35 21 26Z"
+                                fill="#E5B94F"
+                            />
+                        </svg>
+
+                        <span id="streak-count">1</span>
+
+                        <span class="streak-label">DAY STREAK</span>
+
+                    </div>
 
                     <div class="answer-controls">
 
@@ -1530,6 +1556,7 @@
 ========================================================= -->
      
 
+
 <!-- =====================================================
      BLOCK 4 — JAVASCRIPT — START
 ========================================================= -->
@@ -1694,6 +1721,9 @@
     const answerFeedback = document.getElementById('answer-feedback');
     const answerPanel = document.querySelector('.answer-panel');
 
+    const streakDisplay = document.getElementById('streak-display');
+    const streakCount = document.getElementById('streak-count');
+
     let currentCorrectAnswer = '';
     let hasFoundToday = false;
 
@@ -1774,9 +1804,59 @@
         ) <= allowedMistakes;
     }
 
-    function checkLandmarkAnswer() {
+
+    // =====================================================
+    // SAVE PLAYER STREAK TO SUPABASE
+    // =====================================================
+
+    async function savePlayerStreak() {
+
+        const { data: sessionData, error: sessionError } =
+            await supabaseClient.auth.getSession();
+
+        if (sessionError) {
+            throw sessionError;
+        }
+
+        if (!sessionData.session) {
+            return false;
+        }
+
+        const { data, error } = await supabaseClient.rpc(
+            'record_daily_streak'
+        );
+
+        if (error) {
+            throw error;
+        }
+
+        if (streakCount) {
+            streakCount.textContent = String(data);
+        }
+
+        if (streakDisplay) {
+            streakDisplay.classList.remove('hidden');
+        }
+
+        return true;
+    }
+
+
+    // =====================================================
+    // CHECK LANDMARK ANSWER
+    // =====================================================
+
+    async function checkLandmarkAnswer() {
 
         if (!answerInput || !answerFeedback) {
+            return;
+        }
+
+        if (hasFoundToday) {
+            answerFeedback.textContent =
+                "You've already found today's landmark!";
+
+            answerFeedback.className = 'answer-feedback success';
             return;
         }
 
@@ -1798,14 +1878,6 @@
             return;
         }
 
-        if (hasFoundToday) {
-            answerFeedback.textContent =
-                "You've already found today's landmark!";
-
-            answerFeedback.className = 'answer-feedback success';
-            return;
-        }
-
         if (isCorrectGuess(guess, currentCorrectAnswer)) {
 
             hasFoundToday = true;
@@ -1822,6 +1894,24 @@
             if (answerButton) {
                 answerButton.disabled = true;
                 answerButton.textContent = 'FOUND!';
+            }
+
+            try {
+                const streakSaved = await savePlayerStreak();
+
+                if (streakSaved) {
+                    answerFeedback.textContent =
+                        "That's it! You found today's landmark. Your streak has been saved!";
+                } else {
+                    answerFeedback.textContent =
+                        "You found it! Log in to save your streak.";
+                }
+
+            } catch (error) {
+                console.error('Streak saving error:', error);
+
+                answerFeedback.textContent =
+                    "You found it! But your streak couldn't be saved this time.";
             }
 
         } else {
@@ -2186,6 +2276,14 @@
                     if (answerButton) {
                         answerButton.disabled = false;
                         answerButton.textContent = 'SUBMIT GUESS';
+                    }
+
+                    if (streakDisplay) {
+                        streakDisplay.classList.add('hidden');
+                    }
+
+                    if (streakCount) {
+                        streakCount.textContent = '1';
                     }
                 }
 
