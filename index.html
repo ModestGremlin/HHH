@@ -1994,6 +1994,88 @@
 
 
     // =====================================================
+    // LOAD SAVED PLAYER STREAK
+    // =====================================================
+
+    function getCurrentHuntDate() {
+        const local = getHalifaxTime(new Date());
+
+        const huntDate = new Date(Date.UTC(
+            local.year,
+            local.month - 1,
+            local.day
+        ));
+
+        if (local.hour < 20) {
+            huntDate.setUTCDate(huntDate.getUTCDate() - 1);
+        }
+
+        return huntDate.toISOString().slice(0, 10);
+    }
+
+    async function loadPlayerStreak(session) {
+
+        if (!session || !session.user) {
+            streakDisplay?.classList.add('hidden');
+            hasFoundToday = false;
+            return;
+        }
+
+        try {
+            const { data, error } = await supabaseClient
+                .from('player_streaks')
+                .select('current_streak, last_completed_date')
+                .eq('user_id', session.user.id)
+                .maybeSingle();
+
+            if (error) throw error;
+
+            if (
+                data &&
+                data.last_completed_date === getCurrentHuntDate()
+            ) {
+                streakCount.textContent = String(data.current_streak);
+                streakDisplay.classList.remove('hidden');
+
+                hasFoundToday = true;
+
+                if (answerInput) {
+                    answerInput.disabled = true;
+                }
+
+                if (answerButton) {
+                    answerButton.disabled = true;
+                    answerButton.textContent = 'FOUND!';
+                }
+
+                if (answerFeedback) {
+                    answerFeedback.textContent =
+                        "You've already found today's landmark!";
+                    answerFeedback.className =
+                        'answer-feedback success';
+                }
+
+            } else {
+                streakDisplay.classList.add('hidden');
+                hasFoundToday = false;
+
+                if (answerInput) {
+                    answerInput.disabled = false;
+                }
+
+                if (answerButton) {
+                    answerButton.disabled = false;
+                    answerButton.textContent = 'SUBMIT GUESS';
+                }
+            }
+
+        } catch (error) {
+            console.error('Streak loading error:', error);
+        }
+    }
+
+
+    // =====================================================
     // PLAYER PROFILE — ACCOUNT ELEMENTS
     // =====================================================
 
@@ -2026,6 +2108,8 @@
         if (!session || !session.user) {
             signedOutView.classList.remove('hidden');
             signedInView.classList.add('hidden');
+            streakDisplay?.classList.add('hidden');
+            hasFoundToday = false;
             return;
         }
 
@@ -2058,6 +2142,8 @@
 
         signedOutView.classList.add('hidden');
         signedInView.classList.remove('hidden');
+
+        await loadPlayerStreak(session);
     }
 
 
@@ -2292,9 +2378,16 @@
                 const newPhoto = data[0].photo_url;
                 const newAnswer = data[0].location_name || '';
 
-                if (newAnswer !== currentCorrectAnswer) {
+                const isNewHunt =
+                    currentCorrectAnswer !== '' &&
+                    newAnswer !== currentCorrectAnswer;
 
+                if (newAnswer !== currentCorrectAnswer) {
                     currentCorrectAnswer = newAnswer;
+                }
+
+                if (isNewHunt) {
+
                     hasFoundToday = false;
 
                     if (answerInput) {
@@ -2424,4 +2517,5 @@
 
 <!-- =====================================================
      BLOCK 4 — JAVASCRIPT — END
+========================================================= -->
 ========================================================= -->
