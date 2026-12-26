@@ -1117,6 +1117,49 @@
         font-weight: 900;
         letter-spacing: 1.3px;
     }
+
+     /* ARCADE FLOATING CARDS */
+
+@keyframes arcadeFloat {
+    0%, 100% {
+        translate: 0 0;
+    }
+    50% {
+        translate: 0 -5px;
+    }
+}
+
+.countdown-panel,
+.answer-panel,
+.card {
+    animation: arcadeFloat 5s ease-in-out infinite;
+}
+
+.daily-house {
+    animation: arcadeFloat 5.5s ease-in-out infinite;
+}
+
+.countdown-panel {
+    animation-delay: -1.5s;
+}
+
+.daily-house {
+    animation-delay: -3s;
+}
+
+.answer-panel {
+    animation-delay: -2s;
+}
+
+/* Respect reduced-motion preferences */
+@media (prefers-reduced-motion: reduce) {
+    .countdown-panel,
+    .daily-house,
+    .answer-panel,
+    .card {
+        animation: none;
+    }
+}
 </style>
 
 <!-- BLOCK 2 — APP DESIGN — END -->
