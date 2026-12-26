@@ -1530,7 +1530,7 @@
 ========================================================= -->
      
 
-<!-- =========================================================
+<!-- =====================================================
      BLOCK 4 — JAVASCRIPT — START
 ========================================================= -->
 
@@ -1700,10 +1700,8 @@
     function playAnswerAnimation(type) {
         if (!answerPanel) return;
 
-        // Remove previous animation so it can replay.
         answerPanel.classList.remove('answer-correct', 'answer-wrong');
 
-        // Force the browser to restart the animation.
         void answerPanel.offsetWidth;
 
         answerPanel.classList.add(
@@ -1719,7 +1717,6 @@
             .replace(/[^a-z0-9]/g, '');
     }
 
-    // Calculate how many single-character edits separate two answers.
     function getEditDistance(first, second) {
         const matrix = [];
 
@@ -1864,6 +1861,277 @@
         SUPABASE_KEY
     );
 
+
+    // =====================================================
+    // PLAYER PROFILE — ACCOUNT ELEMENTS
+    // =====================================================
+
+    const signupForm = document.getElementById('signup-form');
+    const loginForm = document.getElementById('login-form');
+    const logoutButton = document.getElementById('logout-button');
+
+    const signupButton = document.getElementById('signup-button');
+    const loginButton = document.getElementById('login-button');
+
+    const signedOutView = document.getElementById('auth-signed-out');
+    const signedInView = document.getElementById('auth-signed-in');
+
+    const profileUsername = document.getElementById('profile-username');
+    const authFeedback = document.getElementById('auth-feedback');
+
+    function showAuthFeedback(message, isError = false) {
+        if (!authFeedback) return;
+
+        authFeedback.textContent = message;
+        authFeedback.style.color = isError ? '#FF6685' : '#E5B94F';
+    }
+
+    async function updateProfileView(session) {
+
+        if (!signedOutView || !signedInView) {
+            return;
+        }
+
+        if (!session || !session.user) {
+            signedOutView.classList.remove('hidden');
+            signedInView.classList.add('hidden');
+            return;
+        }
+
+        let username = session.user.user_metadata?.username;
+
+        try {
+            const { data, error } = await supabaseClient
+                .from('profiles')
+                .select('username')
+                .eq('id', session.user.id)
+                .single();
+
+            if (error) {
+                throw error;
+            }
+
+            if (data && data.username) {
+                username = data.username;
+            }
+
+        } catch (error) {
+            console.error('Profile loading error:', error);
+        }
+
+        if (profileUsername) {
+            profileUsername.textContent = username
+                ? `Welcome, ${username}!`
+                : 'Welcome, Explorer!';
+        }
+
+        signedOutView.classList.add('hidden');
+        signedInView.classList.remove('hidden');
+    }
+
+
+    // =====================================================
+    // CREATE ACCOUNT
+    // =====================================================
+
+    if (signupForm) {
+        signupForm.addEventListener('submit', async event => {
+            event.preventDefault();
+
+            const username = document
+                .getElementById('signup-username')
+                .value.trim()
+                .toLowerCase();
+
+            const email = document
+                .getElementById('signup-email')
+                .value.trim();
+
+            const password = document
+                .getElementById('signup-password')
+                .value;
+
+            if (!/^[a-z0-9_]{3,20}$/.test(username)) {
+                showAuthFeedback(
+                    'Username must be 3–20 characters using letters, numbers or underscores.',
+                    true
+                );
+                return;
+            }
+
+            signupButton.disabled = true;
+            signupButton.textContent = 'CREATING ACCOUNT...';
+
+            showAuthFeedback('Creating your account...');
+
+            try {
+                const { data, error } = await supabaseClient.auth.signUp({
+                    email,
+                    password,
+                    options: {
+                        data: {
+                            username: username
+                        }
+                    }
+                });
+
+                if (error) {
+                    const message = error.message.toLowerCase();
+
+                    if (
+                        message.includes('duplicate') ||
+                        message.includes('unique') ||
+                        message.includes('profiles_username')
+                    ) {
+                        throw new Error(
+                            'That username is already taken. Please choose another.'
+                        );
+                    }
+
+                    throw error;
+                }
+
+                if (data.session) {
+                    await updateProfileView(data.session);
+
+                    showAuthFeedback('Your account has been created!');
+                    signupForm.reset();
+
+                } else {
+                    showAuthFeedback(
+                        'Account created! Check your email to confirm your account, then log in.'
+                    );
+                }
+
+            } catch (error) {
+                console.error('Signup error:', error);
+                showAuthFeedback(error.message, true);
+
+            } finally {
+                signupButton.disabled = false;
+                signupButton.textContent = 'CREATE ACCOUNT';
+            }
+        });
+    }
+
+
+    // =====================================================
+    // LOG IN
+    // =====================================================
+
+    if (loginForm) {
+        loginForm.addEventListener('submit', async event => {
+            event.preventDefault();
+
+            const email = document
+                .getElementById('login-email')
+                .value.trim();
+
+            const password = document
+                .getElementById('login-password')
+                .value;
+
+            loginButton.disabled = true;
+            loginButton.textContent = 'LOGGING IN...';
+
+            showAuthFeedback('Logging in...');
+
+            try {
+                const { data, error } =
+                    await supabaseClient.auth.signInWithPassword({
+                        email,
+                        password
+                    });
+
+                if (error) {
+                    throw error;
+                }
+
+                await updateProfileView(data.session);
+
+                showAuthFeedback('Welcome back!');
+                loginForm.reset();
+
+            } catch (error) {
+                console.error('Login error:', error);
+                showAuthFeedback(
+                    'Login failed. Check your email and password.',
+                    true
+                );
+
+            } finally {
+                loginButton.disabled = false;
+                loginButton.textContent = 'LOG IN';
+            }
+        });
+    }
+
+
+    // =====================================================
+    // LOG OUT
+    // =====================================================
+
+    if (logoutButton) {
+        logoutButton.addEventListener('click', async () => {
+
+            logoutButton.disabled = true;
+            logoutButton.textContent = 'LOGGING OUT...';
+
+            try {
+                const { error } = await supabaseClient.auth.signOut();
+
+                if (error) {
+                    throw error;
+                }
+
+                if (authFeedback) {
+                    authFeedback.textContent = '';
+                }
+
+            } catch (error) {
+                console.error('Logout error:', error);
+
+                if (profileUsername) {
+                    profileUsername.textContent =
+                        'There was a problem logging out.';
+                }
+
+            } finally {
+                logoutButton.disabled = false;
+                logoutButton.textContent = 'LOG OUT';
+            }
+        });
+    }
+
+
+    // =====================================================
+    // RESTORE PLAYER SESSION
+    // =====================================================
+
+    async function restorePlayerSession() {
+        const { data, error } = await supabaseClient.auth.getSession();
+
+        if (error) {
+            console.error('Session loading error:', error);
+            return;
+        }
+
+        await updateProfileView(data.session);
+    }
+
+    restorePlayerSession();
+
+    supabaseClient.auth.onAuthStateChange((event, session) => {
+        setTimeout(() => {
+            updateProfileView(session);
+        }, 0);
+    });
+
+
+    // =====================================================
+    // DAILY DISCOVERY PHOTO
+    // =====================================================
+
     const discoveryImage = document.getElementById(
         'daily-discovery-image'
     );
@@ -1893,7 +2161,6 @@
                 const newPhoto = data[0].photo_url;
                 const newAnswer = data[0].location_name || '';
 
-                // Update the correct answer whenever the daily landmark changes.
                 if (newAnswer !== currentCorrectAnswer) {
 
                     currentCorrectAnswer = newAnswer;
@@ -1922,7 +2189,6 @@
                     }
                 }
 
-                // Only load the image if it has changed.
                 if (newPhoto !== lastLoadedPhoto) {
 
                     discoveryImage.onload = () => {
@@ -1951,13 +2217,10 @@
         }
     }
 
-    // Load immediately when the website opens.
     loadDailyDiscovery();
 
-    // Check every 30 seconds for the next daily photo.
     setInterval(loadDailyDiscovery, 30000);
 
-    // Check again when someone returns to the website.
     document.addEventListener('visibilitychange', () => {
 
         if (!document.hidden) {
