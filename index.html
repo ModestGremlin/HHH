@@ -1022,6 +1022,10 @@
                     Leaderboards
                 </button>
 
+                <button class="nav-item" data-tab="profile">
+                    Profile
+                </button>
+
             </div>
         </nav>
 
@@ -1243,6 +1247,151 @@
 
                 <div class="card">
                     <p>Leaderboards will appear here.</p>
+                </div>
+
+            </section>
+
+            <!-- PROFILE TAB -->
+
+            <section id="profile" class="app-section hidden">
+
+                <div class="editorial-label">
+                    THE PLAYER / 04
+                </div>
+
+                <div class="section-heading">
+
+                    <h2>
+                        Your own<br>
+                        <span>adventure.</span>
+                    </h2>
+
+                    <p>
+                        Create an account or log in to HHH.
+                    </p>
+
+                </div>
+
+                <!-- SIGNED-OUT VIEW -->
+
+                <div id="auth-signed-out" class="card">
+
+                    <div class="profile-auth">
+
+                        <h3>Create your account</h3>
+
+                        <p>
+                            Choose a username and join the hunt.
+                        </p>
+
+                        <form id="signup-form">
+
+                            <label for="signup-username">USERNAME</label>
+
+                            <input
+                                type="text"
+                                id="signup-username"
+                                placeholder="Choose a username"
+                                minlength="3"
+                                maxlength="20"
+                                autocomplete="username"
+                                required
+                            >
+
+                            <label for="signup-email">EMAIL ADDRESS</label>
+
+                            <input
+                                type="email"
+                                id="signup-email"
+                                placeholder="Your email address"
+                                autocomplete="email"
+                                required
+                            >
+
+                            <label for="signup-password">PASSWORD</label>
+
+                            <input
+                                type="password"
+                                id="signup-password"
+                                placeholder="Create a password"
+                                minlength="8"
+                                autocomplete="new-password"
+                                required
+                            >
+
+                            <button type="submit" id="signup-button">
+                                CREATE ACCOUNT
+                            </button>
+
+                        </form>
+
+                        <div class="profile-divider"></div>
+
+                        <h3>Already a player?</h3>
+
+                        <form id="login-form">
+
+                            <label for="login-email">EMAIL ADDRESS</label>
+
+                            <input
+                                type="email"
+                                id="login-email"
+                                placeholder="Your email address"
+                                autocomplete="email"
+                                required
+                            >
+
+                            <label for="login-password">PASSWORD</label>
+
+                            <input
+                                type="password"
+                                id="login-password"
+                                placeholder="Your password"
+                                autocomplete="current-password"
+                                required
+                            >
+
+                            <button type="submit" id="login-button">
+                                LOG IN
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                    <p
+                        id="auth-feedback"
+                        role="status"
+                        aria-live="polite"
+                    ></p>
+
+                </div>
+
+                <!-- SIGNED-IN VIEW -->
+
+                <div id="auth-signed-in" class="card hidden">
+
+                    <div class="profile-welcome">
+                        <div class="editorial-label">
+                            PLAYER PROFILE
+                        </div>
+
+                        <h3 id="profile-username">
+                            Welcome, Explorer!
+                        </h3>
+
+                        <p>
+                            You're part of House Health Hunt.
+                        </p>
+                    </div>
+
+                    <button
+                        type="button"
+                        id="logout-button"
+                    >
+                        LOG OUT
+                    </button>
+
                 </div>
 
             </section>
