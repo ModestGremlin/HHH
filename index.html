@@ -634,7 +634,142 @@
         letter-spacing: 1px;
         color: var(--color-text-light);
     }
+/* PHOTO SUBMISSION */
 
+.photo-submission-panel {
+    position: relative;
+    margin-top: 24px;
+    padding: 22px 20px;
+    background:
+        linear-gradient(135deg, rgba(229,185,79,0.08), transparent 45%),
+        linear-gradient(145deg, #171027, #0C0916);
+    border: 1px solid #6A5125;
+    border-radius: 12px;
+    box-shadow:
+        0 0 16px rgba(229,185,79,0.09),
+        0 10px 28px rgba(0,0,0,0.28);
+}
+
+.photo-submission-panel::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 18px;
+    right: 18px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #E5B94F, transparent);
+    box-shadow: 0 0 12px rgba(229,185,79,0.45);
+}
+
+.photo-submission-heading {
+    margin-bottom: 8px;
+    color: #E5B94F;
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 2.5px;
+}
+
+.photo-submission-description {
+    margin-bottom: 18px;
+    color: #B7A9CC;
+    font-size: 12px;
+    line-height: 1.65;
+}
+
+.photo-action-button {
+    display: block;
+    width: 100%;
+    min-height: 48px;
+    padding: 13px 18px;
+    border-radius: 8px;
+    font-family: 'Inter', sans-serif;
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 1.5px;
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+#take-photo-button,
+#submit-photo-button {
+    background: linear-gradient(135deg, #F0C75E, #C58D25);
+    border: 1px solid #FFE39A;
+    color: #171027;
+    box-shadow: 0 0 15px rgba(229,185,79,0.2);
+}
+
+#take-photo-button:hover,
+#submit-photo-button:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 0 22px rgba(229,185,79,0.4);
+}
+
+#retake-photo-button {
+    background: #171027;
+    border: 1px solid #65409A;
+    color: #D6A5FF;
+}
+
+#retake-photo-button:hover {
+    border-color: #A855FF;
+}
+
+.photo-action-button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    transform: none;
+}
+
+#photo-preview-container {
+    margin-top: 16px;
+}
+
+#photo-preview {
+    display: block;
+    width: 100%;
+    max-height: 340px;
+    object-fit: contain;
+    background: #080610;
+    border: 1px solid #49306A;
+    border-radius: 8px;
+}
+
+.photo-preview-actions {
+    display: flex;
+    gap: 9px;
+    margin-top: 12px;
+}
+
+.photo-preview-actions .photo-action-button {
+    flex: 1;
+}
+
+#photo-submission-feedback {
+    min-height: 20px;
+    margin-top: 13px;
+    color: #E5B94F;
+    font-size: 11px;
+    line-height: 1.5;
+    font-weight: 700;
+}
+
+#photo-submission-feedback.success {
+    color: #65F5B4;
+}
+
+#photo-submission-feedback.error {
+    color: #FF6685;
+}
+
+@media (max-width: 600px) {
+    .photo-submission-panel {
+        padding: 19px 14px;
+    }
+
+    .photo-preview-actions {
+        flex-direction: column;
+    }
+}
     /* ARCADE LANDMARK SEARCH */
 
     .answer-panel {
@@ -2583,4 +2718,492 @@
 
 <!-- =====================================================
      BLOCK 4 — JAVASCRIPT — END
+========================================================= -->
+
+     <!-- =====================================================
+     BLOCK 5 — PLAYER PHOTO SUBMISSION — START
+========================================================= -->
+
+<script>
+    // =====================================================
+    // PHOTO SUBMISSION — ELEMENTS AND STATE
+    // =====================================================
+
+    const photoInput = document.getElementById('landmark-photo-input');
+    const takePhotoButton = document.getElementById('take-photo-button');
+    const photoPreviewContainer = document.getElementById('photo-preview-container');
+    const photoPreview = document.getElementById('photo-preview');
+    const retakePhotoButton = document.getElementById('retake-photo-button');
+    const submitPhotoButton = document.getElementById('submit-photo-button');
+    const photoFeedback = document.getElementById('photo-submission-feedback');
+
+    let photoSubmissionSession = null;
+    let preparedPhotoFile = null;
+    let photoPreviewUrl = null;
+    let photoSubmissionExists = false;
+    let photoStatusRequest = 0;
+    let photoUploadInProgress = false;
+
+
+    // =====================================================
+    // PHOTO FEEDBACK
+    // =====================================================
+
+    function setPhotoFeedback(message, type = '') {
+        if (!photoFeedback) return;
+
+        photoFeedback.textContent = message;
+        photoFeedback.className = 'photo-submission-feedback';
+
+        if (type) {
+            photoFeedback.classList.add(type);
+        }
+    }
+
+
+    // =====================================================
+    // CLEAR PHOTO PREVIEW
+    // =====================================================
+
+    function clearPhotoPreview() {
+        preparedPhotoFile = null;
+
+        if (photoPreviewUrl) {
+            URL.revokeObjectURL(photoPreviewUrl);
+            photoPreviewUrl = null;
+        }
+
+        if (photoPreview) {
+            photoPreview.removeAttribute('src');
+        }
+
+        photoPreviewContainer?.classList.add('hidden');
+
+        if (photoInput) {
+            photoInput.value = '';
+        }
+    }
+
+
+    // =====================================================
+    // PREPARE PHOTO
+    // Resize image and remove embedded metadata.
+    // =====================================================
+
+    async function preparePhotoForUpload(file) {
+        const allowedTypes = [
+            'image/jpeg',
+            'image/png',
+            'image/webp'
+        ];
+
+        if (!allowedTypes.includes(file.type)) {
+            throw new Error(
+                'Please choose a JPEG, PNG or WebP photo.'
+            );
+        }
+
+        if (file.size > 15 * 1024 * 1024) {
+            throw new Error(
+                'That photo is too large. Please choose one under 15 MB.'
+            );
+        }
+
+        const temporaryUrl = URL.createObjectURL(file);
+
+        try {
+            const image = await new Promise((resolve, reject) => {
+                const img = new Image();
+
+                img.onload = () => resolve(img);
+                img.onerror = () => reject(
+                    new Error('This photo could not be opened.')
+                );
+
+                img.src = temporaryUrl;
+            });
+
+            const maximumDimension = 1920;
+            const scale = Math.min(
+                1,
+                maximumDimension / Math.max(
+                    image.naturalWidth,
+                    image.naturalHeight
+                )
+            );
+
+            const canvas = document.createElement('canvas');
+
+            canvas.width = Math.round(image.naturalWidth * scale);
+            canvas.height = Math.round(image.naturalHeight * scale);
+
+            const context = canvas.getContext('2d');
+
+            if (!context) {
+                throw new Error('Photo preparation failed.');
+            }
+
+            context.drawImage(
+                image,
+                0,
+                0,
+                canvas.width,
+                canvas.height
+            );
+
+            const blob = await new Promise(resolve => {
+                canvas.toBlob(resolve, 'image/jpeg', 0.82);
+            });
+
+            if (!blob) {
+                throw new Error('Could not prepare this photo.');
+            }
+
+            if (blob.size > 8 * 1024 * 1024) {
+                throw new Error(
+                    'The prepared photo is still too large. Please choose another.'
+                );
+            }
+
+            return new File(
+                [blob],
+                'landmark-submission.jpg',
+                { type: 'image/jpeg' }
+            );
+
+        } finally {
+            URL.revokeObjectURL(temporaryUrl);
+        }
+    }
+
+
+    // =====================================================
+    // LOAD EXISTING SUBMISSION STATUS
+    // =====================================================
+
+    async function loadPhotoSubmissionStatus(session) {
+        const requestNumber = ++photoStatusRequest;
+
+        photoSubmissionSession = session || null;
+        photoSubmissionExists = false;
+
+        clearPhotoPreview();
+
+        if (!session || !session.user) {
+            takePhotoButton.disabled = false;
+
+            setPhotoFeedback(
+                'Log in to your HHH account before submitting a photo.'
+            );
+
+            return;
+        }
+
+        takePhotoButton.disabled = true;
+
+        setPhotoFeedback('Checking your submission status...');
+
+        try {
+            const huntDate = getCurrentHuntDate();
+
+            const { data, error } = await supabaseClient
+                .from('photo_submissions')
+                .select('status, created_at')
+                .eq('user_id', session.user.id)
+                .eq('hunt_date', huntDate)
+                .maybeSingle();
+
+            if (error) throw error;
+
+            if (requestNumber !== photoStatusRequest) return;
+
+            if (data) {
+                photoSubmissionExists = true;
+                takePhotoButton.disabled = true;
+                takePhotoButton.textContent = 'SUBMISSION RECEIVED';
+
+                if (data.status === 'pending') {
+                    setPhotoFeedback(
+                        'Your photo has been received and is waiting for review.'
+                    );
+                } else if (data.status === 'approved') {
+                    setPhotoFeedback(
+                        'Your photo has been approved. Thanks for exploring!',
+                        'success'
+                    );
+                } else if (data.status === 'rejected') {
+                    setPhotoFeedback(
+                        'Your photo was not approved. You can submit again on a future daily hunt.',
+                        'error'
+                    );
+                }
+
+            } else {
+                photoSubmissionExists = false;
+                takePhotoButton.disabled = false;
+                takePhotoButton.textContent = '◎ TAKE PHOTO';
+
+                setPhotoFeedback(
+                    'Find the landmark, take your photo, and submit it here.'
+                );
+            }
+
+        } catch (error) {
+            console.error('Photo status error:', error);
+
+            if (requestNumber !== photoStatusRequest) return;
+
+            takePhotoButton.disabled = true;
+
+            setPhotoFeedback(
+                'Could not check your submission status. Please refresh and try again.',
+                'error'
+            );
+        }
+    }
+
+
+    // =====================================================
+    // OPEN CAMERA OR PHOTO PICKER
+    // =====================================================
+
+    takePhotoButton?.addEventListener('click', async () => {
+        if (!photoSubmissionSession) {
+            setPhotoFeedback(
+                'Please log in through the Profile tab before submitting a photo.',
+                'error'
+            );
+            return;
+        }
+
+        if (photoSubmissionExists || photoUploadInProgress) return;
+
+        photoInput?.click();
+    });
+
+
+    // =====================================================
+    // SELECT AND PREVIEW PHOTO
+    // =====================================================
+
+    photoInput?.addEventListener('change', async () => {
+        const file = photoInput.files?.[0];
+
+        if (!file) return;
+
+        if (!photoSubmissionSession || photoSubmissionExists) {
+            clearPhotoPreview();
+            return;
+        }
+
+        takePhotoButton.disabled = true;
+        setPhotoFeedback('Preparing your photo...');
+
+        try {
+            const preparedFile = await preparePhotoForUpload(file);
+
+            preparedPhotoFile = preparedFile;
+            photoPreviewUrl = URL.createObjectURL(preparedFile);
+
+            photoPreview.src = photoPreviewUrl;
+            photoPreviewContainer.classList.remove('hidden');
+
+            setPhotoFeedback(
+                'Check your photo. You can retake it before submitting.'
+            );
+
+        } catch (error) {
+            console.error('Photo preparation error:', error);
+
+            clearPhotoPreview();
+
+            setPhotoFeedback(error.message, 'error');
+
+        } finally {
+            takePhotoButton.disabled = photoSubmissionExists;
+        }
+    });
+
+
+    // =====================================================
+    // RETAKE PHOTO
+    // =====================================================
+
+    retakePhotoButton?.addEventListener('click', () => {
+        if (photoUploadInProgress || photoSubmissionExists) return;
+
+        clearPhotoPreview();
+
+        setPhotoFeedback('Take another photo whenever you are ready.');
+    });
+
+
+    // =====================================================
+    // SUBMIT PHOTO TO PRIVATE SUPABASE STORAGE
+    // =====================================================
+
+    submitPhotoButton?.addEventListener('click', async () => {
+        if (photoUploadInProgress) return;
+
+        if (!photoSubmissionSession || !preparedPhotoFile) {
+            setPhotoFeedback(
+                'Please log in and select a photo first.',
+                'error'
+            );
+            return;
+        }
+
+        if (photoSubmissionExists) {
+            setPhotoFeedback(
+                'You have already submitted a photo for this daily hunt.',
+                'error'
+            );
+            return;
+        }
+
+        photoUploadInProgress = true;
+
+        submitPhotoButton.disabled = true;
+        retakePhotoButton.disabled = true;
+        takePhotoButton.disabled = true;
+
+        submitPhotoButton.textContent = 'UPLOADING...';
+
+        setPhotoFeedback('Uploading your photo securely...');
+
+        let uploadedStoragePath = null;
+
+        try {
+            const sessionUser = photoSubmissionSession.user;
+            const huntDate = getCurrentHuntDate();
+
+            const uniqueFileName =
+                typeof crypto.randomUUID === 'function'
+                    ? crypto.randomUUID()
+                    : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+
+            const storagePath =
+                `${sessionUser.id}/${huntDate}/${uniqueFileName}.jpg`;
+
+            const { error: uploadError } = await supabaseClient
+                .storage
+                .from('hhh-player-submissions')
+                .upload(
+                    storagePath,
+                    preparedPhotoFile,
+                    {
+                        contentType: 'image/jpeg',
+                        upsert: false
+                    }
+                );
+
+            if (uploadError) throw uploadError;
+
+            uploadedStoragePath = storagePath;
+
+            const { error: insertError } = await supabaseClient
+                .from('photo_submissions')
+                .insert({
+                    user_id: sessionUser.id,
+                    hunt_date: huntDate,
+                    storage_path: storagePath,
+                    status: 'pending'
+                });
+
+            if (insertError) throw insertError;
+
+            photoSubmissionExists = true;
+
+            clearPhotoPreview();
+
+            takePhotoButton.disabled = true;
+            takePhotoButton.textContent = 'SUBMISSION RECEIVED';
+
+            setPhotoFeedback(
+                'Photo submitted successfully! It is now waiting for review.',
+                'success'
+            );
+
+        } catch (error) {
+            console.error('Photo submission error:', error);
+
+            if (uploadedStoragePath) {
+                console.error(
+                    'Uploaded photo needs cleanup if the database insert failed:',
+                    uploadedStoragePath
+                );
+            }
+
+            setPhotoFeedback(
+                error.code === '23505'
+                    ? 'You have already submitted a photo for this daily hunt.'
+                    : 'Your photo could not be submitted. Please try again.',
+                'error'
+            );
+
+            if (error.code === '23505') {
+                photoSubmissionExists = true;
+                takePhotoButton.disabled = true;
+            }
+
+        } finally {
+            photoUploadInProgress = false;
+
+            submitPhotoButton.disabled = false;
+            retakePhotoButton.disabled = false;
+
+            submitPhotoButton.textContent = 'SUBMIT PHOTO';
+
+            if (!photoSubmissionExists) {
+                takePhotoButton.disabled = false;
+            }
+        }
+    });
+
+
+    // =====================================================
+    // UPDATE PHOTO STATUS WHEN LOGIN CHANGES
+    // =====================================================
+
+    supabaseClient.auth.onAuthStateChange((event, session) => {
+        if (
+            event === 'INITIAL_SESSION' ||
+            event === 'SIGNED_IN' ||
+            event === 'SIGNED_OUT' ||
+            event === 'TOKEN_REFRESHED' ||
+            event === 'USER_UPDATED'
+        ) {
+            setTimeout(() => {
+                loadPhotoSubmissionStatus(session);
+            }, 0);
+        }
+    });
+
+
+    // =====================================================
+    // INITIAL PHOTO STATUS CHECK
+    // =====================================================
+
+    supabaseClient.auth.getSession().then(({ data, error }) => {
+        if (error) {
+            console.error('Photo session check error:', error);
+
+            setPhotoFeedback(
+                'Could not check your login. Please refresh the page.',
+                'error'
+            );
+
+            return;
+        }
+
+        loadPhotoSubmissionStatus(data.session);
+    });
+
+
+    console.log('HHH photo submission system initialized.');
+
+</script>
+
+<!-- =========================================================
+     BLOCK 5 — PLAYER PHOTO SUBMISSION — END
 ========================================================= -->
