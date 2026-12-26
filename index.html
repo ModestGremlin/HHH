@@ -1614,15 +1614,10 @@
         button.addEventListener('click', () => {
             const selectedTab = button.dataset.tab;
 
-            navigationButtons.forEach(nav => {
-                nav.classList.remove('active');
-            });
-
+            navigationButtons.forEach(nav => nav.classList.remove('active'));
             button.classList.add('active');
 
-            appSections.forEach(section => {
-                section.classList.add('hidden');
-            });
+            appSections.forEach(section => section.classList.add('hidden'));
 
             const selectedSection = document.getElementById(selectedTab);
 
@@ -1687,7 +1682,6 @@
 
     function updateDailyCountdown() {
         const panel = document.getElementById('countdown-panel');
-
         if (!panel) return;
 
         const now = new Date();
@@ -1768,11 +1762,23 @@
     let currentCorrectAnswer = '';
     let hasFoundToday = false;
 
+    function setAnswerLocked(locked) {
+        hasFoundToday = locked;
+
+        if (answerInput) {
+            answerInput.disabled = locked;
+        }
+
+        if (answerButton) {
+            answerButton.disabled = locked;
+            answerButton.textContent = locked ? 'FOUND!' : 'SUBMIT GUESS';
+        }
+    }
+
     function playAnswerAnimation(type) {
         if (!answerPanel) return;
 
         answerPanel.classList.remove('answer-correct', 'answer-wrong');
-
         void answerPanel.offsetWidth;
 
         answerPanel.classList.add(
@@ -1801,7 +1807,6 @@
 
         for (let i = 1; i <= first.length; i++) {
             for (let j = 1; j <= second.length; j++) {
-
                 const cost = first[i - 1] === second[j - 1] ? 0 : 1;
 
                 matrix[i][j] = Math.min(
@@ -1819,16 +1824,10 @@
         const normalizedGuess = normalizeAnswer(guess);
         const normalizedAnswer = normalizeAnswer(correctAnswer);
 
-        if (!normalizedGuess || !normalizedAnswer) {
-            return false;
-        }
-
-        if (normalizedGuess === normalizedAnswer) {
-            return true;
-        }
+        if (!normalizedGuess || !normalizedAnswer) return false;
+        if (normalizedGuess === normalizedAnswer) return true;
 
         const answerLength = normalizedAnswer.length;
-
         let allowedMistakes = 0;
 
         if (answerLength >= 5 && answerLength <= 7) {
@@ -1839,143 +1838,8 @@
             allowedMistakes = 3;
         }
 
-        return getEditDistance(
-            normalizedGuess,
-            normalizedAnswer
-        ) <= allowedMistakes;
-    }
-
-
-    // =====================================================
-    // SAVE PLAYER STREAK TO SUPABASE
-    // =====================================================
-
-    async function savePlayerStreak() {
-
-        const { data: sessionData, error: sessionError } =
-            await supabaseClient.auth.getSession();
-
-        if (sessionError) {
-            throw sessionError;
-        }
-
-        if (!sessionData.session) {
-            return false;
-        }
-
-        const { data, error } = await supabaseClient.rpc(
-            'record_daily_streak'
-        );
-
-        if (error) {
-            throw error;
-        }
-
-        if (streakCount) {
-            streakCount.textContent = String(data);
-        }
-
-        if (streakDisplay) {
-            streakDisplay.classList.remove('hidden');
-        }
-
-        return true;
-    }
-
-
-    // =====================================================
-    // CHECK LANDMARK ANSWER
-    // =====================================================
-
-    async function checkLandmarkAnswer() {
-
-        if (!answerInput || !answerFeedback) {
-            return;
-        }
-
-        if (hasFoundToday) {
-            answerFeedback.textContent =
-                "You've already found today's landmark!";
-
-            answerFeedback.className = 'answer-feedback success';
-            return;
-        }
-
-        const guess = answerInput.value.trim();
-
-        if (!guess) {
-            answerFeedback.textContent = 'Type a guess first.';
-            answerFeedback.className = 'answer-feedback error';
-            playAnswerAnimation('error');
-            return;
-        }
-
-        if (!currentCorrectAnswer) {
-            answerFeedback.textContent =
-                "Today's discovery is still loading. Try again in a moment.";
-
-            answerFeedback.className = 'answer-feedback error';
-            playAnswerAnimation('error');
-            return;
-        }
-
-        if (isCorrectGuess(guess, currentCorrectAnswer)) {
-
-            hasFoundToday = true;
-
-            answerFeedback.textContent =
-                "That's it! You found today's landmark.";
-
-            answerFeedback.className = 'answer-feedback success';
-
-            playAnswerAnimation('success');
-
-            answerInput.disabled = true;
-
-            if (answerButton) {
-                answerButton.disabled = true;
-                answerButton.textContent = 'FOUND!';
-            }
-
-            try {
-                const streakSaved = await savePlayerStreak();
-
-                if (streakSaved) {
-                    answerFeedback.textContent =
-                        "That's it! You found today's landmark. Your streak has been saved!";
-                } else {
-                    answerFeedback.textContent =
-                        "You found it! Log in to save your streak.";
-                }
-
-            } catch (error) {
-                console.error('Streak saving error:', error);
-
-                answerFeedback.textContent =
-                    "You found it! But your streak couldn't be saved this time.";
-            }
-
-        } else {
-
-            answerFeedback.textContent =
-                'Not quite — check the spelling and try again.';
-
-            answerFeedback.className = 'answer-feedback error';
-
-            playAnswerAnimation('error');
-        }
-    }
-
-    if (answerButton) {
-        answerButton.addEventListener('click', checkLandmarkAnswer);
-    }
-
-    if (answerInput) {
-        answerInput.addEventListener('keydown', event => {
-            if (event.key === 'Enter') {
-                checkLandmarkAnswer();
-            }
-        });
+        return getEditDistance(normalizedGuess, normalizedAnswer)
+            <= allowedMistakes;
     }
 
 
@@ -1984,7 +1848,6 @@
     // =====================================================
 
     const SUPABASE_URL = 'https://bhhvexxbmzmfyztafknr.supabase.co';
-
     const SUPABASE_KEY = 'sb_publishable_FdGEDvxd15LltbqMxcUg6A_gfY5Ge5L';
 
     const supabaseClient = window.supabase.createClient(
@@ -1994,7 +1857,7 @@
 
 
     // =====================================================
-    // LOAD SAVED PLAYER STREAK
+    // HUNT DATE — 8 PM HALIFAX RESET
     // =====================================================
 
     function getCurrentHuntDate() {
@@ -2013,11 +1876,15 @@
         return huntDate.toISOString().slice(0, 10);
     }
 
-    async function loadPlayerStreak(session) {
 
+    // =====================================================
+    // LOCK ANSWER AND LOAD SAVED STREAK
+    // =====================================================
+
+    async function loadPlayerStreak(session) {
         if (!session || !session.user) {
             streakDisplay?.classList.add('hidden');
-            hasFoundToday = false;
+            setAnswerLocked(false);
             return;
         }
 
@@ -2030,42 +1897,30 @@
 
             if (error) throw error;
 
-            if (
+            const completedToday =
                 data &&
-                data.last_completed_date === getCurrentHuntDate()
-            ) {
-                streakCount.textContent = String(data.current_streak);
-                streakDisplay.classList.remove('hidden');
+                data.last_completed_date === getCurrentHuntDate();
 
-                hasFoundToday = true;
-
-                if (answerInput) {
-                    answerInput.disabled = true;
+            if (completedToday) {
+                if (streakCount) {
+                    streakCount.textContent = String(data.current_streak);
                 }
 
-                if (answerButton) {
-                    answerButton.disabled = true;
-                    answerButton.textContent = 'FOUND!';
-                }
+                streakDisplay?.classList.remove('hidden');
+                setAnswerLocked(true);
 
                 if (answerFeedback) {
                     answerFeedback.textContent =
                         "You've already found today's landmark!";
-                    answerFeedback.className =
-                        'answer-feedback success';
+                    answerFeedback.className = 'answer-feedback success';
                 }
-
             } else {
-                streakDisplay.classList.add('hidden');
-                hasFoundToday = false;
+                streakDisplay?.classList.add('hidden');
+                setAnswerLocked(false);
 
-                if (answerInput) {
-                    answerInput.disabled = false;
-                }
-
-                if (answerButton) {
-                    answerButton.disabled = false;
-                    answerButton.textContent = 'SUBMIT GUESS';
+                if (answerFeedback) {
+                    answerFeedback.textContent = '';
+                    answerFeedback.className = 'answer-feedback';
                 }
             }
 
@@ -2073,6 +1928,105 @@
             console.error('Streak loading error:', error);
         }
     }
+
+
+    // =====================================================
+    // SAVE PLAYER STREAK
+    // =====================================================
+
+    async function savePlayerStreak() {
+        const { data: sessionData, error: sessionError } =
+            await supabaseClient.auth.getSession();
+
+        if (sessionError) throw sessionError;
+        if (!sessionData.session) return false;
+
+        const { data, error } = await supabaseClient.rpc(
+            'record_daily_streak'
+        );
+
+        if (error) throw error;
+
+        if (streakCount) {
+            streakCount.textContent = String(data);
+        }
+
+        streakDisplay?.classList.remove('hidden');
+
+        return true;
+    }
+
+
+    // =====================================================
+    // CHECK LANDMARK ANSWER
+    // =====================================================
+
+    async function checkLandmarkAnswer() {
+        if (!answerInput || !answerFeedback) return;
+
+        if (hasFoundToday) {
+            answerFeedback.textContent =
+                "You've already found today's landmark!";
+            answerFeedback.className = 'answer-feedback success';
+            return;
+        }
+
+        const guess = answerInput.value.trim();
+
+        if (!guess) {
+            answerFeedback.textContent = 'Type a guess first.';
+            answerFeedback.className = 'answer-feedback error';
+            playAnswerAnimation('error');
+            return;
+        }
+
+        if (!currentCorrectAnswer) {
+            answerFeedback.textContent =
+                "Today's discovery is still loading. Try again in a moment.";
+            answerFeedback.className = 'answer-feedback error';
+            playAnswerAnimation('error');
+            return;
+        }
+
+        if (!isCorrectGuess(guess, currentCorrectAnswer)) {
+            answerFeedback.textContent =
+                'Not quite — check the spelling and try again.';
+            answerFeedback.className = 'answer-feedback error';
+            playAnswerAnimation('error');
+            return;
+        }
+
+        // Lock immediately so another answer cannot be submitted.
+        setAnswerLocked(true);
+
+        answerFeedback.textContent =
+            "That's it! You found today's landmark.";
+        answerFeedback.className = 'answer-feedback success';
+
+        playAnswerAnimation('success');
+
+        try {
+            const streakSaved = await savePlayerStreak();
+
+            answerFeedback.textContent = streakSaved
+                ? "That's it! You found today's landmark. Your streak has been saved!"
+                : 'You found it! Log in to save your streak.';
+
+        } catch (error) {
+            console.error('Streak saving error:', error);
+
+            answerFeedback.textContent =
+                "You found it! But your streak couldn't be saved this time.";
+        }
+    }
+
+    answerButton?.addEventListener('click', checkLandmarkAnswer);
+
+    answerInput?.addEventListener('keydown', event => {
+        if (event.key === 'Enter') {
+            checkLandmarkAnswer();
+        }
+    });
 
 
     // =====================================================
@@ -2099,19 +2053,23 @@
         authFeedback.style.color = isError ? '#FF6685' : '#E5B94F';
     }
 
-    async function updateProfileView(session) {
+    let profileLoadVersion = 0;
 
-        if (!signedOutView || !signedInView) {
-            return;
-        }
+    async function updateProfileView(session) {
+        const thisLoad = ++profileLoadVersion;
+
+        if (!signedOutView || !signedInView) return;
 
         if (!session || !session.user) {
             signedOutView.classList.remove('hidden');
             signedInView.classList.add('hidden');
             streakDisplay?.classList.add('hidden');
-            hasFoundToday = false;
+            setAnswerLocked(false);
             return;
         }
+
+        signedOutView.classList.add('hidden');
+        signedInView.classList.remove('hidden');
 
         let username = session.user.user_metadata?.username;
 
@@ -2122,26 +2080,21 @@
                 .eq('id', session.user.id)
                 .single();
 
-            if (error) {
-                throw error;
-            }
-
-            if (data && data.username) {
-                username = data.username;
-            }
+            if (error) throw error;
+            if (data?.username) username = data.username;
 
         } catch (error) {
             console.error('Profile loading error:', error);
         }
+
+        // Ignore an older request if a newer login state has arrived.
+        if (thisLoad !== profileLoadVersion) return;
 
         if (profileUsername) {
             profileUsername.textContent = username
                 ? `Welcome, ${username}!`
                 : 'Welcome, Explorer!';
         }
-
-        signedOutView.classList.add('hidden');
-        signedInView.classList.remove('hidden');
 
         await loadPlayerStreak(session);
     }
@@ -2151,197 +2104,161 @@
     // CREATE ACCOUNT
     // =====================================================
 
-    if (signupForm) {
-        signupForm.addEventListener('submit', async event => {
-            event.preventDefault();
+    signupForm?.addEventListener('submit', async event => {
+        event.preventDefault();
 
-            const username = document
-                .getElementById('signup-username')
-                .value.trim()
-                .toLowerCase();
+        const username = document.getElementById('signup-username').value
+            .trim().toLowerCase();
 
-            const email = document
-                .getElementById('signup-email')
-                .value.trim();
+        const email = document.getElementById('signup-email').value.trim();
+        const password = document.getElementById('signup-password').value;
 
-            const password = document
-                .getElementById('signup-password')
-                .value;
+        if (!/^[a-z0-9_]{3,20}$/.test(username)) {
+            showAuthFeedback(
+                'Username must be 3–20 characters using letters, numbers or underscores.',
+                true
+            );
+            return;
+        }
 
-            if (!/^[a-z0-9_]{3,20}$/.test(username)) {
-                showAuthFeedback(
-                    'Username must be 3–20 characters using letters, numbers or underscores.',
-                    true
-                );
-                return;
-            }
+        signupButton.disabled = true;
+        signupButton.textContent = 'CREATING ACCOUNT...';
+        showAuthFeedback('Creating your account...');
 
-            signupButton.disabled = true;
-            signupButton.textContent = 'CREATING ACCOUNT...';
+        try {
+            const { data, error } = await supabaseClient.auth.signUp({
+                email,
+                password,
+                options: { data: { username } }
+            });
 
-            showAuthFeedback('Creating your account...');
+            if (error) {
+                const message = error.message.toLowerCase();
 
-            try {
-                const { data, error } = await supabaseClient.auth.signUp({
-                    email,
-                    password,
-                    options: {
-                        data: {
-                            username: username
-                        }
-                    }
-                });
-
-                if (error) {
-                    const message = error.message.toLowerCase();
-
-                    if (
-                        message.includes('duplicate') ||
-                        message.includes('unique') ||
-                        message.includes('profiles_username')
-                    ) {
-                        throw new Error(
-                            'That username is already taken. Please choose another.'
-                        );
-                    }
-
-                    throw error;
-                }
-
-                if (data.session) {
-                    await updateProfileView(data.session);
-
-                    showAuthFeedback('Your account has been created!');
-                    signupForm.reset();
-
-                } else {
-                    showAuthFeedback(
-                        'Account created! Check your email to confirm your account, then log in.'
+                if (
+                    message.includes('duplicate') ||
+                    message.includes('unique') ||
+                    message.includes('profiles_username')
+                ) {
+                    throw new Error(
+                        'That username is already taken. Please choose another.'
                     );
                 }
 
-            } catch (error) {
-                console.error('Signup error:', error);
-                showAuthFeedback(error.message, true);
-
-            } finally {
-                signupButton.disabled = false;
-                signupButton.textContent = 'CREATE ACCOUNT';
+                throw error;
             }
-        });
-    }
+
+            if (data.session) {
+                await updateProfileView(data.session);
+                showAuthFeedback('Your account has been created!');
+                signupForm.reset();
+            } else {
+                showAuthFeedback(
+                    'Account created! Check your email to confirm your account, then log in.'
+                );
+            }
+
+        } catch (error) {
+            console.error('Signup error:', error);
+            showAuthFeedback(error.message, true);
+
+        } finally {
+            signupButton.disabled = false;
+            signupButton.textContent = 'CREATE ACCOUNT';
+        }
+    });
 
 
     // =====================================================
     // LOG IN
     // =====================================================
 
-    if (loginForm) {
-        loginForm.addEventListener('submit', async event => {
-            event.preventDefault();
+    loginForm?.addEventListener('submit', async event => {
+        event.preventDefault();
 
-            const email = document
-                .getElementById('login-email')
-                .value.trim();
+        const email = document.getElementById('login-email').value.trim();
+        const password = document.getElementById('login-password').value;
 
-            const password = document
-                .getElementById('login-password')
-                .value;
+        loginButton.disabled = true;
+        loginButton.textContent = 'LOGGING IN...';
+        showAuthFeedback('Logging in...');
 
-            loginButton.disabled = true;
-            loginButton.textContent = 'LOGGING IN...';
+        try {
+            const { data, error } =
+                await supabaseClient.auth.signInWithPassword({
+                    email,
+                    password
+                });
 
-            showAuthFeedback('Logging in...');
+            if (error) throw error;
 
-            try {
-                const { data, error } =
-                    await supabaseClient.auth.signInWithPassword({
-                        email,
-                        password
-                    });
+            await updateProfileView(data.session);
+            showAuthFeedback('Welcome back!');
+            loginForm.reset();
 
-                if (error) {
-                    throw error;
-                }
+        } catch (error) {
+            console.error('Login error:', error);
+            showAuthFeedback(
+                'Login failed. Check your email and password.',
+                true
+            );
 
-                await updateProfileView(data.session);
-
-                showAuthFeedback('Welcome back!');
-                loginForm.reset();
-
-            } catch (error) {
-                console.error('Login error:', error);
-                showAuthFeedback(
-                    'Login failed. Check your email and password.',
-                    true
-                );
-
-            } finally {
-                loginButton.disabled = false;
-                loginButton.textContent = 'LOG IN';
-            }
-        });
-    }
+        } finally {
+            loginButton.disabled = false;
+            loginButton.textContent = 'LOG IN';
+        }
+    });
 
 
     // =====================================================
     // LOG OUT
     // =====================================================
 
-    if (logoutButton) {
-        logoutButton.addEventListener('click', async () => {
+    logoutButton?.addEventListener('click', async () => {
+        logoutButton.disabled = true;
+        logoutButton.textContent = 'LOGGING OUT...';
 
-            logoutButton.disabled = true;
-            logoutButton.textContent = 'LOGGING OUT...';
+        try {
+            const { error } = await supabaseClient.auth.signOut();
+            if (error) throw error;
 
-            try {
-                const { error } = await supabaseClient.auth.signOut();
+            if (authFeedback) authFeedback.textContent = '';
 
-                if (error) {
-                    throw error;
-                }
+        } catch (error) {
+            console.error('Logout error:', error);
 
-                if (authFeedback) {
-                    authFeedback.textContent = '';
-                }
-
-            } catch (error) {
-                console.error('Logout error:', error);
-
-                if (profileUsername) {
-                    profileUsername.textContent =
-                        'There was a problem logging out.';
-                }
-
-            } finally {
-                logoutButton.disabled = false;
-                logoutButton.textContent = 'LOG OUT';
+            if (profileUsername) {
+                profileUsername.textContent =
+                    'There was a problem logging out.';
             }
-        });
-    }
 
-
-    // =====================================================
-    // RESTORE PLAYER SESSION
-    // =====================================================
-
-    async function restorePlayerSession() {
-        const { data, error } = await supabaseClient.auth.getSession();
-
-        if (error) {
-            console.error('Session loading error:', error);
-            return;
+        } finally {
+            logoutButton.disabled = false;
+            logoutButton.textContent = 'LOG OUT';
         }
+    });
 
-        await updateProfileView(data.session);
-    }
 
-    restorePlayerSession();
+    // =====================================================
+    // RESTORE SESSION — SINGLE STARTUP METHOD
+    // =====================================================
+
+    // Supabase emits INITIAL_SESSION after it has restored
+    // the saved login session from browser storage.
+    // We use this event instead of calling getSession separately.
 
     supabaseClient.auth.onAuthStateChange((event, session) => {
-        setTimeout(() => {
-            updateProfileView(session);
-        }, 0);
+        if (
+            event === 'INITIAL_SESSION' ||
+            event === 'SIGNED_IN' ||
+            event === 'SIGNED_OUT' ||
+            event === 'TOKEN_REFRESHED' ||
+            event === 'USER_UPDATED'
+        ) {
+            setTimeout(() => {
+                updateProfileView(session);
+            }, 0);
+        }
     });
 
 
@@ -2357,10 +2274,7 @@
     let photoCheckInProgress = false;
 
     async function loadDailyDiscovery() {
-
-        if (!discoveryImage || photoCheckInProgress) {
-            return;
-        }
+        if (!discoveryImage || photoCheckInProgress) return;
 
         photoCheckInProgress = true;
 
@@ -2369,12 +2283,9 @@
                 'get_daily_discovery_answer'
             );
 
-            if (error) {
-                throw error;
-            }
+            if (error) throw error;
 
             if (data && data.length > 0 && data[0].photo_url) {
-
                 const newPhoto = data[0].photo_url;
                 const newAnswer = data[0].location_name || '';
 
@@ -2387,13 +2298,9 @@
                 }
 
                 if (isNewHunt) {
+                    setAnswerLocked(false);
 
-                    hasFoundToday = false;
-
-                    if (answerInput) {
-                        answerInput.value = '';
-                        answerInput.disabled = false;
-                    }
+                    if (answerInput) answerInput.value = '';
 
                     if (answerFeedback) {
                         answerFeedback.textContent = '';
@@ -2407,22 +2314,23 @@
                         );
                     }
 
-                    if (answerButton) {
-                        answerButton.disabled = false;
-                        answerButton.textContent = 'SUBMIT GUESS';
-                    }
-
-                    if (streakDisplay) {
-                        streakDisplay.classList.add('hidden');
-                    }
+                    streakDisplay?.classList.add('hidden');
 
                     if (streakCount) {
                         streakCount.textContent = '1';
                     }
+
+                    // Re-check the account's saved completion for the
+                    // newly active hunt instead of assuming it is incomplete.
+                    const { data: sessionData, error: sessionError } =
+                        await supabaseClient.auth.getSession();
+
+                    if (!sessionError && sessionData.session) {
+                        await loadPlayerStreak(sessionData.session);
+                    }
                 }
 
                 if (newPhoto !== lastLoadedPhoto) {
-
                     discoveryImage.onload = () => {
                         lastLoadedPhoto = newPhoto;
                         console.log('Daily discovery photo loaded.');
@@ -2450,16 +2358,13 @@
     }
 
     loadDailyDiscovery();
-
     setInterval(loadDailyDiscovery, 30000);
 
     document.addEventListener('visibilitychange', () => {
-
         if (!document.hidden) {
             loadDailyDiscovery();
             updateDailyCountdown();
         }
-
     });
 
 
@@ -2481,9 +2386,7 @@
         cityVideo.setAttribute('webkit-playsinline', '');
 
         const playBackgroundVideo = () => {
-            if (document.hidden || !cityVideo.paused) {
-                return;
-            }
+            if (document.hidden || !cityVideo.paused) return;
 
             const playback = cityVideo.play();
 
@@ -2503,9 +2406,7 @@
         window.addEventListener('pageshow', playBackgroundVideo);
 
         document.addEventListener('visibilitychange', () => {
-            if (!document.hidden) {
-                playBackgroundVideo();
-            }
+            if (!document.hidden) playBackgroundVideo();
         });
 
         playBackgroundVideo();
@@ -2517,5 +2418,4 @@
 
 <!-- =====================================================
      BLOCK 4 — JAVASCRIPT — END
-========================================================= -->
 ========================================================= -->
