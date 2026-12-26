@@ -137,6 +137,8 @@
         .hidden {
             display: none !important;
         }
+
+         
     </style>
 
 <!-- BLOCK 1 — DOCUMENT FOUNDATION — END -->
@@ -1163,6 +1165,36 @@
         animation: none;
     }
 }
+
+/* NEW DAILY DISCOVERY REVEAL */
+
+.daily-house {
+    transition: box-shadow 0.35s ease;
+}
+
+.daily-house.daily-reveal {
+    box-shadow:
+        0 0 12px rgba(139, 53, 255, 0.9),
+        0 0 30px rgba(139, 53, 255, 0.55),
+        0 12px 35px rgba(0, 0, 0, 0.35);
+}
+
+.daily-house.daily-reveal #daily-discovery-image {
+    animation: dailyPhotoPulse 1.6s ease-out;
+}
+
+@keyframes dailyPhotoPulse {
+    0% {
+        filter: brightness(1) drop-shadow(0 0 0 transparent);
+    }
+    35% {
+        filter: brightness(1.35) drop-shadow(0 0 18px #8B35FF);
+    }
+    100% {
+        filter: brightness(1) drop-shadow(0 0 0 transparent);
+    }
+}
+     
 </style>
 
 <!-- BLOCK 2 — APP DESIGN — END -->
@@ -2307,8 +2339,7 @@
         }
     });
 
-
-    // =====================================================
+   // =====================================================
     // DAILY DISCOVERY PHOTO
     // =====================================================
 
@@ -2366,8 +2397,7 @@
                         streakCount.textContent = '1';
                     }
 
-                    // Re-check the account's saved completion for the
-                    // newly active hunt instead of assuming it is incomplete.
+                    // Re-check the account's saved completion.
                     const { data: sessionData, error: sessionError } =
                         await supabaseClient.auth.getSession();
 
@@ -2379,6 +2409,26 @@
                 if (newPhoto !== lastLoadedPhoto) {
                     discoveryImage.onload = () => {
                         lastLoadedPhoto = newPhoto;
+
+                        // Reveal animation for a genuinely new daily hunt.
+                        if (isNewHunt) {
+                            const dailyHouse = document.querySelector(
+                                '.daily-house'
+                            );
+
+                            if (dailyHouse) {
+                                dailyHouse.classList.remove('daily-reveal');
+
+                                void dailyHouse.offsetWidth;
+
+                                dailyHouse.classList.add('daily-reveal');
+
+                                setTimeout(() => {
+                                    dailyHouse.classList.remove('daily-reveal');
+                                }, 1800);
+                            }
+                        }
+
                         console.log('Daily discovery photo loaded.');
                     };
 
@@ -2412,7 +2462,6 @@
             updateDailyCountdown();
         }
     });
-
 
     // =====================================================
     // BACKGROUND VIDEO
