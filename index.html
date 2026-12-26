@@ -1077,9 +1077,50 @@
             animation: none;
         }
     }
+
+   /* PLAYER STREAK */
+
+    .streak-display {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        width: fit-content;
+        margin: 0 auto 16px;
+        padding: 7px 15px;
+        background: linear-gradient(135deg, #211039, #110B20);
+        border: 1px solid #8B35FF;
+        border-radius: 999px;
+        box-shadow: 0 0 14px rgba(139,53,255,0.25);
+        color: #D6A5FF;
+    }
+
+    .streak-flame {
+        display: block;
+        width: 22px;
+        height: 26px;
+        flex: 0 0 22px;
+        color: #B65CFF;
+        filter: drop-shadow(0 0 5px rgba(168,85,255,0.7));
+    }
+
+    #streak-count {
+        color: white;
+        font-size: 18px;
+        font-weight: 900;
+        line-height: 1;
+    }
+
+    .streak-label {
+        color: #D6A5FF;
+        font-size: 9px;
+        font-weight: 900;
+        letter-spacing: 1.3px;
+    }
 </style>
 
 <!-- BLOCK 2 — APP DESIGN — END -->
+     
 <!-- =========================================================
      BLOCK 3 — PAGE STRUCTURE — START
 ========================================================= -->
