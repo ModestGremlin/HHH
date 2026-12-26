@@ -1410,9 +1410,10 @@
                 <button class="nav-item" data-tab="profile">
                     Profile
                 </button>
-                 <button class="nav-item hidden" data-tab="admin-review" id="admin-review-nav">
-    Admin Review
-</button>
+
+                <button class="nav-item hidden" data-tab="admin-review" id="admin-review-nav">
+                    Admin Review
+                </button>
 
             </div>
         </nav>
@@ -1483,39 +1484,67 @@
 
                 </div>
 
-                <!-- DAILY HOUSE -->
+                <!-- DAILY HOUSE WITH SIDE NAVIGATION -->
 
-                <div class="daily-house">
+                <div class="daily-house-wrapper">
 
-                    <div class="daily-topline">
-                        CAN YOU FIND THIS LANDMARK?
-                    </div>
+                    <!-- LEFT ARROW: PROFILE -->
 
-                    <div class="house-image">
+                    <button
+                        type="button"
+                        class="landmark-arrow landmark-arrow-left"
+                        id="landmark-left-arrow"
+                        aria-label="Go to profile"
+                        title="Player Profile"
+                    >
+                        &#10094;
+                    </button>
 
-                        <img
-                            id="daily-discovery-image"
-                            src="https://commons.wikimedia.org/wiki/Special:FilePath/Halifax_Town_Clock_seen_from_Carmichael_Street.jpg?width=1600"
-                            alt="Today's daily discovery"
-                            style="width:100%; height:100%; object-fit:cover; display:block;"
-                        >
+                    <div class="daily-house">
 
-                        <div class="image-stamp">
-                            HHH<br>
-                            ARCHIVE
+                        <div class="daily-topline">
+                            CAN YOU FIND THIS LANDMARK?
                         </div>
 
-                        <div class="image-caption">
-                            <span>FIG. 001</span>
-                            <span>HALIFAX, NOVA SCOTIA</span>
+                        <div class="house-image">
+
+                            <img
+                                id="daily-discovery-image"
+                                src="https://commons.wikimedia.org/wiki/Special:FilePath/Halifax_Town_Clock_seen_from_Carmichael_Street.jpg?width=1600"
+                                alt="Today's daily discovery"
+                                style="width:100%; height:100%; object-fit:cover; display:block;"
+                            >
+
+                            <div class="image-stamp">
+                                HHH<br>
+                                ARCHIVE
+                            </div>
+
+                            <div class="image-caption">
+                                <span>FIG. 001</span>
+                                <span>HALIFAX, NOVA SCOTIA</span>
+                            </div>
+
+                        </div>
+
+                        <div class="house-footer">
+                            <span>ONE DISCOVERY. ONE DAY.</span>
+                            <span>DAILY CHALLENGE ↗</span>
                         </div>
 
                     </div>
 
-                    <div class="house-footer">
-                        <span>ONE DISCOVERY. ONE DAY.</span>
-                        <span>DAILY CHALLENGE ↗</span>
-                    </div>
+                    <!-- RIGHT ARROW: LEADERBOARDS -->
+
+                    <button
+                        type="button"
+                        class="landmark-arrow landmark-arrow-right"
+                        id="landmark-right-arrow"
+                        aria-label="Go to leaderboards"
+                        title="Leaderboards"
+                    >
+                        &#10095;
+                    </button>
 
                 </div>
 
@@ -1527,9 +1556,7 @@
                         FIND IT. SNAP IT.
                     </div>
 
-                    <p class="photo-submission-description">
-                        
-                    </p>
+                    <p class="photo-submission-description"></p>
 
                     <!-- CAMERA INPUT -->
 
@@ -1605,9 +1632,7 @@
                         GUESS THE LANDMARK
                     </div>
 
-                    <p class="answer-description">
-                        
-                    </p>
+                    <p class="answer-description"></p>
 
                     <!-- PLAYER STREAK -->
 
@@ -1671,8 +1696,7 @@
 
                     <span class="note-symbol">✳</span>
 
-                    <p> Hi Waggie :)
-                    </p>
+                    <p>Hi Waggie :)</p>
 
                 </div>
 
@@ -1876,7 +1900,8 @@
                 </div>
 
             </section>
-       <!-- ADMIN PHOTO REVIEW TAB -->
+
+            <!-- ADMIN PHOTO REVIEW TAB -->
 
             <section id="admin-review" class="app-section hidden">
 
@@ -1890,6 +1915,7 @@
                 </div>
 
                 <div class="card">
+
                     <div id="admin-review-feedback" role="status" aria-live="polite">
                         Checking administrator access...
                     </div>
@@ -1904,9 +1930,11 @@
                     >
                         REFRESH SUBMISSIONS
                     </button>
+
                 </div>
 
             </section>
+
         </main>
 
     </div>
