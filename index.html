@@ -1118,37 +1118,40 @@
         letter-spacing: 1.3px;
     }
 
-     /* ARCADE FLOATING CARDS */
+/* ARCADE FLOATING CARDS */
 
 @keyframes arcadeFloat {
     0%, 100% {
         translate: 0 0;
     }
     50% {
-        translate: 0 -5px;
+        translate: 0 -12px;
     }
 }
 
 .countdown-panel,
 .answer-panel,
 .card {
-    animation: arcadeFloat 5s ease-in-out infinite;
+    animation: arcadeFloat 3.5s ease-in-out infinite;
+    will-change: translate;
 }
 
 .daily-house {
-    animation: arcadeFloat 5.5s ease-in-out infinite;
+    animation: arcadeFloat 4s ease-in-out infinite;
+    animation-delay: -2s;
+    will-change: translate;
 }
 
 .countdown-panel {
-    animation-delay: -1.5s;
-}
-
-.daily-house {
-    animation-delay: -3s;
+    animation-delay: -1s;
 }
 
 .answer-panel {
-    animation-delay: -2s;
+    animation-delay: -2.5s;
+}
+
+.card {
+    animation-delay: -1.8s;
 }
 
 /* Respect reduced-motion preferences */
