@@ -1276,20 +1276,21 @@
         <!-- MAIN CONTENT -->
 
         <main class="app-container">
-<!-- HOME TAB -->
 
-<section id="home" class="app-section">
+            <!-- HOME TAB -->
 
-    <div class="home-intro">
+            <section id="home" class="app-section">
 
-        <div class="editorial-label">
-            <span class="live-dot"></span>
-            THE DAILY HALIFAX EDITION
-        </div>
+                <div class="home-intro">
 
-    </div>
+                    <div class="editorial-label">
+                        <span class="live-dot"></span>
+                        THE DAILY HALIFAX EDITION
+                    </div>
 
-    <!-- DAILY COUNTDOWN -->
+                </div>
+
+                <!-- DAILY COUNTDOWN -->
 
                 <div class="countdown-panel" id="countdown-panel">
 
@@ -1374,7 +1375,86 @@
 
                 </div>
 
-                             <!-- LANDMARK ANSWER -->
+                <!-- PHOTO SUBMISSION -->
+
+                <div class="photo-submission-panel">
+
+                    <div class="photo-submission-heading">
+                        FIND IT. SNAP IT.
+                    </div>
+
+                    <p class="photo-submission-description">
+                        Found the real-world landmark?
+                        Take a photo and submit it for review.
+                    </p>
+
+                    <!-- CAMERA INPUT -->
+
+                    <input
+                        type="file"
+                        id="landmark-photo-input"
+                        accept="image/jpeg,image/png,image/webp"
+                        capture="environment"
+                        hidden
+                    >
+
+                    <!-- CAMERA BUTTON -->
+
+                    <button
+                        type="button"
+                        id="take-photo-button"
+                        class="photo-take-button"
+                    >
+                        <span class="photo-camera-icon">◎</span>
+                        TAKE PHOTO
+                    </button>
+
+                    <!-- PHOTO PREVIEW -->
+
+                    <div
+                        id="photo-preview-container"
+                        class="photo-preview-container hidden"
+                    >
+
+                        <img
+                            id="photo-preview"
+                            alt="Your landmark photo preview"
+                        >
+
+                        <div class="photo-preview-actions">
+
+                            <button
+                                type="button"
+                                id="retake-photo-button"
+                                class="secondary-button"
+                            >
+                                RETAKE
+                            </button>
+
+                            <button
+                                type="button"
+                                id="submit-photo-button"
+                                class="primary-button"
+                            >
+                                SUBMIT PHOTO
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                    <!-- SUBMISSION STATUS -->
+
+                    <p
+                        id="photo-submission-feedback"
+                        class="photo-submission-feedback"
+                        role="status"
+                        aria-live="polite"
+                    ></p>
+
+                </div>
+
+                <!-- LANDMARK ANSWER -->
 
                 <div class="answer-panel">
 
